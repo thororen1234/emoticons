@@ -12,20 +12,20 @@ The Gradle projects use [Unimined](https://github.com/unimined/unimined) for Min
 
 ### 26
 
-Use Java 25 and Fabric API. Quilt Loader 0.30.2 uses the Fabric jar.
+Use Java 25. Fabric and Quilt require Fabric API. Quilt Loader 0.30.2 uses the Fabric jar.
 
-| Version | Forge | Ornithe | Fabric | Quilt | NeoForged |
+| Version | Forge | Ornithe | Fabric | Quilt | NeoForge |
 | - | :-: | :-: | :-: | :-: | :-: |
-| 26.4.1 | ❌ | ⚫ | ✅ | ⚫ | ❌ |
-| 26.3 | ❌ | ⚫ | ✅ | ✅ | ❌ |
-| 26.2 | ❌ | ⚫ | ✅ | ✅ | ❌ |
-| 26.1.2 | ❌ | ⚫ | ✅ | ✅ | ❌ |
+| 26.4.1 | 🟡 | ⚫ | ✅ | ⚫ | 🟡 |
+| 26.3 | 🟡 | ⚫ | ✅ | ✅ | 🟡 |
+| 26.2 | 🟡 | ⚫ | ✅ | ✅ | ✅ |
+| 26.1.2 | ✅ | ⚫ | ✅ | ✅ | 🟡 |
 
 ### 1.13 - 1.21
 
 Quilt 1.17.1 through 1.19.4 passed with Loader 0.24.0. With 0.30.1, clients failed to join on 1.17.1 and 1.18.1.
 
-| Version | Forge | Ornithe | Fabric | Quilt | NeoForged |
+| Version | Forge | Ornithe | Fabric | Quilt | NeoForge |
 | - | :-: | :-: | :-: | :-: | :-: |
 | 1.21.11 | ❌ | ⚫ | ✅ | ✅ | ❌ |
 | 1.21.4 | ❌ | ⚫ | ✅ | ✅ | ❌ |
@@ -46,7 +46,7 @@ Quilt 1.17.1 through 1.19.4 passed with Loader 0.24.0. With 0.30.1, clients fail
 
 ### 1.7 - 1.12
 
-| Version | Forge | Ornithe | Fabric | Quilt | NeoForged |
+| Version | Forge | Ornithe | Fabric | Quilt | NeoForge |
 | - | :-: | :-: | :-: | :-: | :-: |
 | 1.12.2 | ✅ | ✅ | ⚫ | ⚫ | ⚫ |
 | 1.11.2 | ✅ | ✅ | ⚫ | ⚫ | ⚫ |
