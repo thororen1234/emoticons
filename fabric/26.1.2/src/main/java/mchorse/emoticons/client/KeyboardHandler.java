@@ -15,8 +15,6 @@ import mchorse.emoticons.common.emotes.Emotes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.world.entity.player.Player;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import org.lwjgl.glfw.GLFW;
 
 public class KeyboardHandler {
@@ -31,7 +29,7 @@ public class KeyboardHandler {
 	public static KeyMapping stopEmote;
 	public static KeyMapping reloadEmotes;
 
-	public static void init() {
+	public static void init(java.util.function.Consumer<KeyMapping> register) {
 		String pre = "emoticons.keys.";
 		KeyMapping.Category category = KeyMapping.Category.register(net.minecraft.resources.Identifier.fromNamespaceAndPath("emoticons", "emotes"));
 
@@ -56,22 +54,23 @@ public class KeyboardHandler {
 		stopEmote = new KeyMapping(pre + "stop_emote", KEY_NONE, category);
 		reloadEmotes = new KeyMapping(pre + "reload_emotes", KEY_NONE, category);
 
-		random = KeyMappingHelper.registerKeyMapping(random);
-		emote1 = KeyMappingHelper.registerKeyMapping(emote1);
-		emote2 = KeyMappingHelper.registerKeyMapping(emote2);
-		emote3 = KeyMappingHelper.registerKeyMapping(emote3);
-		emote4 = KeyMappingHelper.registerKeyMapping(emote4);
-		emote5 = KeyMappingHelper.registerKeyMapping(emote5);
-		emote6 = KeyMappingHelper.registerKeyMapping(emote6);
-		emotes = KeyMappingHelper.registerKeyMapping(emotes);
-		stopEmote = KeyMappingHelper.registerKeyMapping(stopEmote);
-		reloadEmotes = KeyMappingHelper.registerKeyMapping(reloadEmotes);
+		register.accept(random);
+		register.accept(emote1);
+		register.accept(emote2);
+		register.accept(emote3);
+		register.accept(emote4);
+		register.accept(emote5);
+		register.accept(emote6);
+		register.accept(emotes);
+		register.accept(stopEmote);
+		register.accept(reloadEmotes);
 
-		ClientTickEvents.END_CLIENT_TICK.register(client -> {
-			if (client.player != null && client.screen == null && !client.isPaused()) {
-				onKeyPress(client.player);
-			}
-		});
+	}
+
+	public static void tick(Minecraft client) {
+		if (client.player != null && client.screen == null && !client.isPaused()) {
+			onKeyPress(client.player);
+		}
 	}
 
 	private static void onKeyPress(Player player) {

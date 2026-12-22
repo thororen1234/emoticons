@@ -9,7 +9,6 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.Minecraft;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -19,16 +18,21 @@ import net.minecraft.world.phys.Vec3;
 public abstract class ModelParticle extends Particle {
 	private static final java.util.List<ModelParticle> particles = new java.util.ArrayList<>();
 
-	public static void init() {
-		LevelRenderEvents.AFTER_SOLID_FEATURES.register(context -> {
-			Minecraft client = Minecraft.getInstance();
-			particles.removeIf(particle -> !particle.isAlive() || particle.level != client.level);
-			for (ModelParticle particle : particles) {
-				particle.renderCustom(context.poseStack(), context.bufferSource(), client.gameRenderer.getMainCamera(),
-						client.getDeltaTracker().getGameTimeDeltaPartialTick(false));
-			}
-		});
-		net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> particles.clear());
+	public static void clear() {
+		particles.clear();
+	}
+
+	public static void renderAll(PoseStack matrices, net.minecraft.client.renderer.SubmitNodeCollector queue) {
+		renderAll(matrices, Minecraft.getInstance().renderBuffers().bufferSource());
+	}
+
+	public static void renderAll(PoseStack matrices, MultiBufferSource queue) {
+		Minecraft client = Minecraft.getInstance();
+		particles.removeIf(particle -> !particle.isAlive() || particle.level != client.level);
+		for (ModelParticle particle : particles) {
+			particle.renderCustom(matrices, queue, client.gameRenderer.getMainCamera(),
+					client.getDeltaTracker().getGameTimeDeltaPartialTick(false));
+		}
 	}
 
 	@Override

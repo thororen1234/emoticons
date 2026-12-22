@@ -11,7 +11,7 @@ import mchorse.emoticons.skin_n_bones.api.animation.*;
 import mchorse.emoticons.skin_n_bones.api.animation.model.*;
 import mchorse.emoticons.skin_n_bones.api.bobj.*;
 import mchorse.mclib.client.render.RenderLightmap;
-import net.fabricmc.loader.api.FabricLoader;
+import mchorse.emoticons.platform.Platform;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
@@ -24,7 +24,7 @@ public class ClientProxy {
 	public static final Map<String, BOBJAction> actionMap = new HashMap<>();
 
 	public void init() {
-		configFolder = FabricLoader.getInstance().getConfigDir().resolve("emoticons").toFile();
+		configFolder = Platform.configDir().resolve("emoticons").toFile();
 		Emoticons.config = configFolder.getAbsolutePath();
 		EmoteKeys saved = EmoteKeys.fromFile(new File(configFolder, "keys.json"));
 		if (saved == null) {

@@ -3,13 +3,8 @@ package mchorse.emoticons;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
-import net.minecraft.world.entity.player.Player;
 import mchorse.emoticons.client.KeyboardHandler;
-import mchorse.emoticons.capabilities.cosmetic.EmoteController;
 import mchorse.emoticons.network.ClientEmoteNetwork;
-import java.util.HashSet;
-import java.util.Set;
-import java.util.UUID;
 
 public class ClientEntrypoint implements ClientModInitializer {
 	private boolean initialized;
@@ -17,20 +12,11 @@ public class ClientEntrypoint implements ClientModInitializer {
 		ClientTickEvents.START_CLIENT_TICK.register(client -> {
 			if (!initialized) { new ClientProxy().init(); initialized = true; }
 		});
-		KeyboardHandler.init();
-		mchorse.emoticons.client.particles.ModelParticle.init();
-		ClientEmoteNetwork.init();
-		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> EmoteController.clear());
-		ClientTickEvents.END_CLIENT_TICK.register(client -> {
-			if (client.level == null || client.isPaused()) return;
-			ClientEmoteNetwork.tick(client);
-			Set<UUID> present = new HashSet<>();
-			for (Object object : client.level.players()) {
-				Player player = (Player) object;
-				present.add(player.getUUID());
-				EmoteController.postUpdate(player);
-			}
-			EmoteController.retain(present);
-		});
+		KeyboardHandler.init(net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper::registerKeyMapping);
+		mchorse.emoticons.client.ParticleEvents.init();
+		net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(
+				mchorse.emoticons.network.EmoteNetwork.Update.ID, (payload, context) -> ClientEmoteNetwork.receive(payload));
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ClientState.clear());
+		ClientTickEvents.END_CLIENT_TICK.register(ClientState::tick);
 	}
 }

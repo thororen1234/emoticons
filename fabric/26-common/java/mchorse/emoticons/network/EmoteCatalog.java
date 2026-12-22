@@ -6,7 +6,7 @@ import java.util.*;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import com.google.gson.*;
-import net.fabricmc.loader.api.FabricLoader;
+import mchorse.emoticons.platform.Platform;
 import mchorse.emoticons.utils.Time;
 
 public final class EmoteCatalog {
@@ -79,7 +79,7 @@ public final class EmoteCatalog {
 	}
 
 	public static void loadCustom() {
-		File folder = FabricLoader.getInstance().getConfigDir().resolve("emoticons/emotes").toFile();
+		File folder = Platform.configDir().resolve("emoticons/emotes").toFile();
 		File[] files = folder.listFiles((dir, name) -> name.endsWith(".json"));
 		if (files == null)
 			return;

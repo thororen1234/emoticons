@@ -5,39 +5,34 @@ import mchorse.emoticons.common.emotes.Emote;
 import mchorse.emoticons.common.emotes.Emotes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Player;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import java.util.*;
 
 public final class ClientEmoteNetwork {
 	private static final Map<UUID, Pending> STATES = new HashMap<>();
-	public static void init() {
-		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> STATES.clear());
-		ClientPlayNetworking.registerGlobalReceiver(EmoteNetwork.Update.ID, (payload, context) -> {
-			Minecraft client = context.client();
-			UUID id = payload.id();
-			String key = payload.key();
-			int age = Math.max(0, payload.age());
-			client.execute(() -> {
-			if (key.isEmpty()) {
-				STATES.remove(id);
-				EmoteController state = EmoteController.cache.get(id);
-				if (state != null && client.level != null) {
-					for (Object object : client.level.players()) {
-						Player player = (Player) object;
-						if (id.equals(player.getUUID())) state.setEmote(null, player);
-					}
+	public static void clear() {
+		STATES.clear();
+	}
+
+	public static void receive(EmoteNetwork.Update payload) {
+		Minecraft client = Minecraft.getInstance();
+		UUID id = payload.id();
+		String key = payload.key();
+		int age = Math.max(0, payload.age());
+		if (key.isEmpty()) {
+			STATES.remove(id);
+			EmoteController state = EmoteController.cache.get(id);
+			if (state != null && client.level != null) {
+				for (Object object : client.level.players()) {
+					Player player = (Player) object;
+					if (id.equals(player.getUUID())) state.setEmote(null, player);
 				}
-			} else if (Emotes.has(key)) {
-				STATES.put(id, new Pending(key, age));
 			}
-			});
-		});
+		} else if (Emotes.has(key)) {
+			STATES.put(id, new Pending(key, age));
+		}
 	}
 	public static void send(String key) {
-		if (ClientPlayNetworking.canSend(EmoteNetwork.Request.ID)) {
-			ClientPlayNetworking.send(new EmoteNetwork.Request(key));
-		}
+		mchorse.emoticons.platform.ClientPlatform.send(new EmoteNetwork.Request(key));
 	}
 	public static void tick(Minecraft client) {
 		for (Pending state : STATES.values()) state.age++;
