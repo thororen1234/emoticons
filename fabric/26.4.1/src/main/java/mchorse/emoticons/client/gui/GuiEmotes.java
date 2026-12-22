@@ -1,5 +1,6 @@
 package mchorse.emoticons.client.gui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import mchorse.emoticons.skin_n_bones.api.animation.model.ActionConfig;
 
 import mchorse.emoticons.ClientConfig;
@@ -271,14 +272,14 @@ public class GuiEmotes extends Screen {
 		}
 		searchFocused = false;
 
-		if (button == 0 && mouseX >= LIST_WIDTH && mouseY < this.height - BOTTOM_HEIGHT) {
+		if (button == InputConstants.MOUSE_BUTTON_LEFT && mouseX >= LIST_WIDTH && mouseY < this.height - BOTTOM_HEIGHT) {
 			isDragging = true;
 			lastMouseX = (int)mouseX;
 		}
 
 		int startY = 32;
 		int rowH = 12;
-		if (button == 0 && mouseX >= 0 && mouseX < LIST_WIDTH && mouseY >= startY && mouseY < this.height - BOTTOM_HEIGHT) {
+		if (button == InputConstants.MOUSE_BUTTON_LEFT && mouseX >= 0 && mouseX < LIST_WIDTH && mouseY >= startY && mouseY < this.height - BOTTOM_HEIGHT) {
 			int idx = ((int)mouseY - startY) / rowH + scrollOffset;
 			if (idx >= 0 && idx < filteredKeys.size()) {
 				this.selectedIndex = idx;
@@ -297,7 +298,7 @@ public class GuiEmotes extends Screen {
 	@Override
 	public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent click) {
 		int button = click.button();
-		if (button == 0) {
+		if (button == InputConstants.MOUSE_BUTTON_LEFT) {
 			isDragging = false;
 		}
 		return super.mouseReleased(click);
