@@ -6,6 +6,7 @@ import net.ornithemc.osl.networking.api.ChannelRegistry;
 import net.ornithemc.osl.networking.api.server.ServerPlayNetworking;
 import net.ornithemc.osl.networking.api.server.ServerConnectionEvents;
 import net.ornithemc.osl.lifecycle.api.server.MinecraftServerEvents;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import java.util.*;
 
@@ -26,7 +27,7 @@ public final class EmoteNetwork {
 			}
 			if (key.isEmpty()) ACTIVE.remove(player.getUuid());
 			else ACTIVE.put(player.getUuid(), new State(player, key));
-			broadcast(player.getUuid(), key, 0);
+			broadcast(player.server, player.getUuid(), key, 0);
 		});
 		ServerConnectionEvents.PLAY_READY.register((server, player) -> {
 			for (Map.Entry<UUID, State> entry : ACTIVE.entrySet()) {
@@ -35,7 +36,7 @@ public final class EmoteNetwork {
 			}
 		});
 		ServerConnectionEvents.DISCONNECT.register((server, player) -> {
-			if (ACTIVE.remove(player.getUuid()) != null) broadcast(player.getUuid(), "", 0);
+			if (ACTIVE.remove(player.getUuid()) != null) broadcast(server, player.getUuid(), "", 0);
 		});
 		MinecraftServerEvents.STOP.register(server -> ACTIVE.clear());
 		MinecraftServerEvents.TICK_END.register(server -> {
@@ -45,7 +46,7 @@ public final class EmoteNetwork {
 				State state = entry.getValue();
 				if (state.expired()) {
 					iterator.remove();
-					broadcast(entry.getKey(), "", 0);
+					broadcast(server, entry.getKey(), "", 0);
 				} else state.age++;
 			}
 		});
@@ -55,10 +56,10 @@ public final class EmoteNetwork {
 			buffer.writeUuid(id); buffer.writeString(key, 128); buffer.writeInt(age);
 		});
 	}
-	private static void broadcast(UUID id, String key, int age) {
-		ServerPlayNetworking.send(CHANNEL, buffer -> {
-			buffer.writeUuid(id); buffer.writeString(key, 128); buffer.writeInt(age);
-		});
+	private static void broadcast(MinecraftServer server, UUID id, String key, int age) {
+		for (ServerPlayerEntity player : server.getPlayerManager().getAll()) {
+			if (ServerPlayNetworking.isPlayReady(player, CHANNEL)) send(player, id, key, age);
+		}
 	}
 	private static final class State {
 		final ServerPlayerEntity player;
