@@ -3,6 +3,7 @@ plugins {
     id 'xyz.wagyourtail.unimined' version '1.4.1'
 }
 
+ext.mappingMember = net.fabricmc.tinyremapper.IMappingProvider.Member
 ext.loaderVersion = '61.2.6'
 ext.yarnBuild = 6
 ext.javaVersion = 21

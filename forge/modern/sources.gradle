@@ -2,6 +2,7 @@ import org.apache.tools.ant.filters.ReplaceTokens
 
 def mc = project.name
 def minor = mc.tokenize('.')[1] as int
+def latest = mc == '1.21.11'
 def old = minor <= 16
 def early = minor <= 18
 def simple = minor < 20 || mc == '1.20.1'
@@ -12,7 +13,7 @@ def keyEvent = early ? 'fml.event.lifecycle.FMLClientSetupEvent' : 'client.event
 def stop = old ? 'fml.event.server.FMLServerStoppedEvent' : minor == 17 ? 'fmlserverevents.FMLServerStoppedEvent' : 'event.server.ServerStoppedEvent'
 def tokens = [
     buildChannel: mc == '1.20.4' ? '' : 'CHANNEL.build();',
-    clientDistributor: mc == '1.21.11' ? 'net.neoforged.neoforge.client.network.ClientPacketDistributor' : 'PacketDistributor',
+    clientDistributor: latest ? 'net.neoforged.neoforge.client.network.ClientPacketDistributor' : 'PacketDistributor',
     remote: minor == 15 || mc == '1.16.4' ? 'net.minecraftforge.fml.network.NetworkHooks.getConnectionType(() -> connection) == net.minecraftforge.fml.network.ConnectionType.MODDED' : 'CHANNEL.isRemotePresent(connection)',
     network: old ? 'fml.network' : minor == 17 ? 'fmllegacy.network' : 'network',
     ground: minor == 15 ? 'onGround' : 'isOnGround()',
@@ -46,12 +47,22 @@ def prepare = tasks.register('prepareEmoticons', Sync) {
     }
     from(new File(forge, 'legacy')) {
         filter(ReplaceTokens, tokens: tokens)
+        if (latest) filesMatching('**/EmoteNetwork.java') {
+            filter { it.replace('player.getServer()', 'player.getEntityWorld().getServer()') }
+        }
+        if (latest) filesMatching('**/ClientEvents.java') {
+            filter { it.replace('ClientEmoteNetwork.clear();', 'ClientEmoteNetwork.clear(); mchorse.emoticons.client.particles.ModelParticle.clear();') }
+        }
         if (minor == 15 || mc == '1.16.4') filter { it.replace('client.option.KeyBinding', 'client.options.KeyBinding') }
+    }
+    if (latest) from(new File(forge, '12111')) {
+        if (neo) exclude '**/ForgeEntrypoint.java', '**/ForgeClient.java'
     }
     if (neo) from(new File(forge, mc == '1.20.4' ? 'neo204' : 'neo')) {
         filter(ReplaceTokens, tokens: tokens)
     }
     if (!simple && !neo) from(new File(forge, 'channel')) {
+        if (latest) exclude '**/ForgeEntrypoint.java', '**/ForgeClient.java'
         filter(ReplaceTokens, tokens: tokens)
     }
     if (simple) from(new File(forge, 'simple')) {
@@ -71,7 +82,10 @@ dependencies {
 
 processResources {
     from(new File(fabric, 'resources')) { include 'assets/**' }
-    if (!simple) from(new File(fabric, 'resources')) { include 'emoticons.mixins.json' }
+    if (!simple) from(new File(fabric, 'resources')) {
+        include 'emoticons.mixins.json'
+        if (latest) filter { it.replace('"PlayerRendererMixin"', '"PlayerRendererMixin", "ParticleRendererMixin"') }
+    }
     from(rootProject.file(neo ? 'neoforge/26-common/resources' : 'forge/26-common/resources')) {
         if (neo && mc == '1.20.4') rename 'neoforge.mods.toml', 'mods.toml'
         expand version: project.version, minecraft: mc

@@ -1,3 +1,5 @@
+import java.nio.file.Files
+
 plugins {
     id 'java'
     id 'xyz.wagyourtail.unimined' version '1.4.1'
@@ -8,3 +10,24 @@ ext.loaderVersion = '21.11.48'
 ext.yarnBuild = 6
 ext.javaVersion = 21
 apply from: rootProject.file('forge/modern/legacy.gradle')
+
+def fg = unimined.minecrafts[sourceSets.main].mcPatcher.forgeTransformer
+def patched = fg.cacheDir.resolve("neoforge-${loaderVersion}-mojmap.jar")
+if (!patched.toFile().exists()) {
+    def config = fg.userdevCfg
+    def patcher = configurations.detachedConfiguration(dependencies.create(config.binpatcher.version.asString + '@jar'))
+    def userdev = configurations.detachedConfiguration(dependencies.create("net.neoforged:neoforge:${loaderVersion}:userdev@jar"))
+    def patches = zipTree(userdev.singleFile).matching { include config.binpatches.asString }.singleFile
+    def base = fg.mcpConfigRunner.getResultFor('rename').output
+    def output = Files.createTempFile(fg.cacheDir, 'patched', '.jar')
+    try {
+        providers.javaexec {
+            classpath = patcher
+            mainClass = 'net.neoforged.binarypatcher.ConsoleTool'
+            args '--patch', '--base', base, '--base-type', 'JOINED', '--output', output, '--patches', patches
+        }.result.get().assertNormalExitValue()
+        Files.move(output, patched)
+    } finally {
+        Files.deleteIfExists(output)
+    }
+}

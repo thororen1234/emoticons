@@ -12,6 +12,11 @@ unimined.minecraft {
     version project.name
     minecraftRemapper.config {
         ignoreConflicts(true)
+        if (project.parent.name == 'forge' && project.name == '1.21.11') {
+            withMappings { sink ->
+                sink.acceptMethod(project.mappingMember.newInstance('net/minecraft/world/item/BucketItem', 'getFluid', '()Lnet/minecraft/world/level/material/Fluid;'), 'getForgeFluid')
+            }
+        }
         if (project.parent.name == 'neoforge' && project.name != '1.20.1') {
             withMappings { sink ->
                 def delta = project.name == '1.20.6' ? 'F' : 'Lnet/minecraft/client/DeltaTracker;'

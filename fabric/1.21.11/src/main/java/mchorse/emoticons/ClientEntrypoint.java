@@ -1,6 +1,8 @@
 package mchorse.emoticons;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
+import mchorse.emoticons.client.particles.ModelParticle;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.minecraft.entity.player.PlayerEntity;
@@ -18,7 +20,8 @@ public class ClientEntrypoint implements ClientModInitializer {
 			if (!initialized) { new ClientProxy().init(); initialized = true; }
 		});
 		KeyboardHandler.init();
-		mchorse.emoticons.client.particles.ModelParticle.init();
+		WorldRenderEvents.AFTER_ENTITIES.register(context -> ModelParticle.renderAll(context.matrices(), context.consumers()));
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ModelParticle.clear());
 		ClientEmoteNetwork.init();
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> EmoteController.clear());
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
