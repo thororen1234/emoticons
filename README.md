@@ -10,11 +10,13 @@ The Gradle projects use [Unimined](https://github.com/unimined/unimined) for Min
 
 ✅ Tested in game | 🟡 In progress | ❌ No Emoticons port | ⚫ Loader unavailable
 
+Use the Quilt jar on both the client and server without Fabric API. Only the standalone 26.4.1 port has been tested in game. Other Quilt checkmarks reflect earlier tests with Fabric API.
+
 ### 26
 
-Use Java 25. Fabric requires Fabric API. On Quilt through 26.3, use the Fabric jar and Fabric API with Quilt Loader 0.30.2.
+Use Java 25. Fabric requires Fabric API.
 
-For Quilt 26.4.1, install `emoticons-quilt-1.0.0+mc26.4.1.jar` on the client and server without Fabric API. If Quilt Installer 0.15.1 fails to download the 0.30.2 profile, select Loader 0.30.1.
+If Quilt Installer 0.15.1 fails to download the 26.4.1 profile for Loader 0.30.2, select Loader 0.30.1.
 
 | Version | Forge | Ornithe | Fabric | Quilt | NeoForge |
 | - | :-: | :-: | :-: | :-: | :-: |
@@ -27,7 +29,7 @@ For Quilt 26.4.1, install `emoticons-quilt-1.0.0+mc26.4.1.jar` on the client and
 
 Use Java 8 through 1.16.5, Java 16 for 1.17.1, Java 17 for 1.18.1 through 1.20.4 and Java 21 from 1.20.6. [Forge 1.16.4 client and server ZIPs for newer Java 8](forge/1.16.4/README.md)
 
-Fabric and Quilt require Fabric API. Ornithe requires Ornithe Standard Libraries (OSL).
+Fabric requires Fabric API. Ornithe requires Ornithe Standard Libraries (OSL).
 
 | Version | Forge | Ornithe | Fabric | Quilt | NeoForge |
 | - | :-: | :-: | :-: | :-: | :-: |
