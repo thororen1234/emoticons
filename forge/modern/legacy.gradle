@@ -14,7 +14,8 @@ unimined.minecraft {
         ignoreConflicts(true)
         if (project.parent.name == 'neoforge' && project.name != '1.20.1') {
             withMappings { sink ->
-                sink.acceptMethod(project.mappingMember.newInstance('net/minecraft/client/gui/Gui', 'renderHotbar', '(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V'), 'renderNeoForgeHotbar')
+                def delta = project.name == '1.20.6' ? 'F' : 'Lnet/minecraft/client/DeltaTracker;'
+                sink.acceptMethod(project.mappingMember.newInstance('net/minecraft/client/gui/Gui', 'renderHotbar', '(Lnet/minecraft/client/gui/GuiGraphics;' + delta + ')V'), 'renderNeoForgeHotbar')
                 sink.acceptMethod(project.mappingMember.newInstance('net/minecraft/world/entity/animal/horse/AbstractHorse', 'getInventory', '()Lnet/minecraft/world/Container;'), 'getNeoForgeInventory')
             }
         }
