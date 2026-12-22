@@ -21,6 +21,8 @@ Built with [Unimined](https://github.com/unimined/unimined), one Gradle project 
 
 ### 1.13 - 1.21
 
+Quilt 1.17.1 passed with Loader 0.24.0. With 0.30.1 the client failed to join.
+
 | Version | Forge | Ornithe | Fabric | Quilt | NeoForged |
 | - | :-: | :-: | :-: | :-: | :-: |
 | 1.21.11 | ❌ | ❌ | ✅ | 🟡 | ❌ |
@@ -33,7 +35,7 @@ Built with [Unimined](https://github.com/unimined/unimined), one Gradle project 
 | 1.19.2 | ❌ | ❌ | ✅ | 🟡 | ❌ |
 | 1.18.2 | ❌ | ❌ | ✅ | 🟡 | ❌ |
 | 1.18.1 | ❌ | ❌ | ✅ | 🟡 | ❌ |
-| 1.17.1 | ❌ | ❌ | ✅ | 🟡 | ❌ |
+| 1.17.1 | ❌ | ❌ | ✅ | ✅ | ❌ |
 | 1.16.5 | ❌ | ❌ | ✅ | ✅ | ❌ |
 | 1.16.4 | ❌ | ❌ | ✅ | ✅ | ❌ |
 | 1.15.2 | ❌ | ❌ | ✅ | ✅ | ❌ |
