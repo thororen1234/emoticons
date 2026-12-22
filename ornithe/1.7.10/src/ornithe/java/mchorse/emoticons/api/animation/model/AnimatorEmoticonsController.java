@@ -42,7 +42,8 @@ public class AnimatorEmoticonsController extends AnimatorController {
 
 	@Override
 	protected void renderItems(LivingEntity livingBase, BOBJArmature armature) {
-		if (!this.userConfig.renderHeldItems) {
+		AnimationMeshConfig popcorn = this.userConfig.meshes.get("popcorn");
+		if (!this.userConfig.renderHeldItems || (popcorn != null && popcorn.visible)) {
 			return;
 		}
 

@@ -115,6 +115,7 @@ def sources = tasks.register('retroSources', Sync) {
             }
             if (project.name == '1.2.5') {
                 code = code.replace('ClientEmoteNetwork.init();', '').replace('EmoteNetwork.init();', '').replace('ClientEmoteNetwork.tick(client);', '')
+                    .replace('Object type, float scale) {', 'Object type, float scale) {\n\t\tif (stack.id < 256 && net.minecraft.client.render.block.BlockRenderer.isItem3d(net.minecraft.block.Block.BY_ID[stack.id].getRenderType())) scale *= 0.375f;')
                     .replace('net.minecraft.client.Minecraft.getInstance()', 'mchorse.emoticons.ClientEntrypoint.minecraft')
                     .replace('Minecraft.getInstance()', 'mchorse.emoticons.ClientEntrypoint.minecraft')
                     .replace('private boolean initialized;', 'public static net.minecraft.client.Minecraft minecraft; private boolean initialized;')
