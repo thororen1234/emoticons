@@ -12,11 +12,13 @@ The Gradle projects use [Unimined](https://github.com/unimined/unimined) for Min
 
 ### 26
 
-Use Java 25. Fabric and Quilt require Fabric API. Quilt Loader 0.30.2 uses the Fabric jar.
+Use Java 25. Fabric requires Fabric API. On Quilt through 26.3, use the Fabric jar and Fabric API with Quilt Loader 0.30.2.
+
+For Quilt 26.4.1, install `emoticons-quilt-1.0.0+mc26.4.1.jar` on the client and server without Fabric API. If Quilt Installer 0.15.1 fails to download the 0.30.2 profile, select Loader 0.30.1.
 
 | Version | Forge | Ornithe | Fabric | Quilt | NeoForge |
 | - | :-: | :-: | :-: | :-: | :-: |
-| 26.4.1 | ✅ | ⚫ | ✅ | ⚫ | ✅ |
+| 26.4.1 | ✅ | ⚫ | ✅ | ✅ | ✅ |
 | 26.3 | ✅ | ⚫ | ✅ | ✅ | ✅ |
 | 26.2 | ✅ | ⚫ | ✅ | ✅ | ✅ |
 | 26.1.2 | ✅ | ⚫ | ✅ | ✅ | ✅ |
