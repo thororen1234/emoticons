@@ -1,6 +1,6 @@
 # Forge 1.16.4 on newer Java 8
 
-Install Forge 35.1.37 first. Both ZIPs include Emoticons and use ModLauncher 8.1.3 for Java 8u492. Remove any older Emoticons jar from `mods`.
+These ZIPs assume you already have the [latest Forge for Minecraft 1.16.4](https://files.minecraftforge.net/net/minecraftforge/forge/index_1.16.4.html) (35.1.37). Both include Emoticons and use ModLauncher 8.1.3 for Java 8u492. Remove any older Emoticons jar from `mods`.
 
 ## Minecraft Launcher
 
