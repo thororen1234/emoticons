@@ -4,7 +4,7 @@
 
 Original Author: [mchorse](https://github.com/mchorse)
 
-Built with [Unimined](https://github.com/unimined/unimined), one Gradle project covering every version/loader combination below, laid out as `<loader>/<version>/`.
+The Gradle projects use [Unimined](https://github.com/unimined/unimined) for Minecraft 1.x and Fabric Loom for 26.x.
 
 ## Supported Versions
 
@@ -12,12 +12,14 @@ Built with [Unimined](https://github.com/unimined/unimined), one Gradle project 
 
 ### 26
 
+Use Java 25 and Fabric API. Quilt uses the same jar as Fabric.
+
 | Version | Forge | Ornithe | Fabric | Quilt | NeoForged |
 | - | :-: | :-: | :-: | :-: | :-: |
 | 26.4.1 | ❌ | ❌ | 🟡 | ❌ | ❌ |
-| 26.3 | ❌ | ❌ | 🟡 | ❌ | ❌ |
-| 26.2 | ❌ | ❌ | 🟡 | ❌ | ❌ |
-| 26.1.2 | ❌ | ❌ | 🟡 | ❌ | ❌ |
+| 26.3 | ❌ | ❌ | 🟡 | 🟡 | ❌ |
+| 26.2 | ❌ | ❌ | 🟡 | 🟡 | ❌ |
+| 26.1.2 | ❌ | ❌ | ✅ | 🟡 | ❌ |
 
 ### 1.13 - 1.21
 
@@ -30,7 +32,7 @@ Quilt 1.17.1 through 1.19.4 passed with Loader 0.24.0. With 0.30.1, clients fail
 | 1.21.1 | ❌ | ❌ | ✅ | 🟡 | ❌ |
 | 1.20.6 | ❌ | ❌ | ✅ | 🟡 | ❌ |
 | 1.20.4 | ❌ | ❌ | ✅ | 🟡 | ❌ |
-| 1.20.1 | ❌ | ❌ | ✅ | 🟡 | ❌ |
+| 1.20.1 | ❌ | ❌ | ✅ | ✅ | ❌ |
 | 1.19.4 | ❌ | ❌ | ✅ | ✅ | ❌ |
 | 1.19.2 | ❌ | ❌ | ✅ | ✅ | ❌ |
 | 1.18.2 | ❌ | ❌ | ✅ | ✅ | ❌ |

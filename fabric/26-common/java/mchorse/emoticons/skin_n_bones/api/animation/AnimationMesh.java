@@ -1,0 +1,128 @@
+package mchorse.emoticons.skin_n_bones.api.animation;
+
+import mchorse.emoticons.skin_n_bones.api.bobj.BOBJArmature;
+import mchorse.emoticons.skin_n_bones.api.bobj.BOBJBone;
+import mchorse.emoticons.skin_n_bones.api.bobj.CompiledData;
+import net.minecraft.client.Minecraft;
+import net.minecraft.resources.Identifier;
+
+import javax.vecmath.Matrix4f;
+import javax.vecmath.Vector3f;
+import javax.vecmath.Vector4f;
+
+public class AnimationMesh {
+	public Animation owner;
+	public Identifier texture;
+	public String name;
+	public CompiledData data;
+	public BOBJArmature armature;
+	public BOBJArmature currentArmature;
+	public float[] currentVertices;
+	public float[] currentNormals;
+
+	public AnimationMesh(final Animation animation, final String name, final CompiledData compiledData) {
+		this.owner = animation;
+		this.name = name;
+		this.data = compiledData;
+		(this.armature = this.data.mesh.armature).initArmature();
+	}
+
+	public void updateMesh() {
+		final Vector4f vector4f = new Vector4f();
+		final Vector4f vector4f2 = new Vector4f(0.0f, 0.0f, 0.0f, 0.0f);
+		final Vector3f vector3f = new Vector3f();
+		final Vector3f vector3f2 = new Vector3f(0.0f, 0.0f, 0.0f);
+		final float[] posData = this.data.posData;
+		final float[] array = new float[posData.length];
+		final float[] normData = this.data.normData;
+		final float[] array2 = new float[normData.length];
+		final Matrix4f[] matrices = this.armature.matrices;
+		if (currentArmature != null && currentArmature != armature) {
+			for (BOBJBone original : armature.orderedBones) {
+				BOBJBone replacement = currentArmature.bones.get(original.name);
+				if (replacement != null) matrices[original.index] = currentArmature.matrices[replacement.index];
+			}
+		}
+		for (int i = 0; i < array.length / 4; ++i) {
+			int n = 0;
+			for (int j = 0; j < 4; ++j) {
+				final float n2 = this.data.weightData[i * 4 + j];
+				if (n2 > 0.0f) {
+					final int n3 = this.data.boneIndexData[i * 4 + j];
+					vector4f.set(posData[i * 4], posData[i * 4 + 1], posData[i * 4 + 2], 1.0f);
+					matrices[n3].transform(vector4f);
+					vector4f.scale(n2);
+					vector4f2.add(vector4f);
+					vector3f.set(normData[i * 3], normData[i * 3 + 1], normData[i * 3 + 2]);
+					matrices[n3].transform(vector3f);
+					vector3f.scale(n2);
+					vector3f2.add(vector3f);
+					++n;
+				}
+			}
+			if (n == 0) {
+				vector3f2.set(normData[i * 3], normData[i * 3 + 1], normData[i * 3 + 2]);
+				vector4f2.set(posData[i * 4], posData[i * 4 + 1], posData[i * 4 + 2], 1.0f);
+			}
+			array[i * 4] = vector4f2.x;
+			array[i * 4 + 1] = vector4f2.y;
+			array[i * 4 + 2] = vector4f2.z;
+			array[i * 4 + 3] = vector4f2.w;
+			array2[i * 3] = vector3f2.x;
+			array2[i * 3 + 1] = vector3f2.y;
+			array2[i * 3 + 2] = vector3f2.z;
+			vector4f2.set(0.0f, 0.0f, 0.0f, 0.0f);
+			vector3f2.set(0.0f, 0.0f, 0.0f);
+		}
+		this.currentVertices = array;
+		this.currentNormals = array2;
+	}
+
+	public void render(final Minecraft minecraft, final AnimationMeshConfig AnimationMeshConfig, com.mojang.blaze3d.vertex.PoseStack matrices, net.minecraft.client.renderer.SubmitNodeCollector queue, int light) {
+		if (AnimationMeshConfig != null && !AnimationMeshConfig.visible) {
+			return;
+		}
+		final Identifier texture = this.getTexture(AnimationMeshConfig);
+		final int color = (AnimationMeshConfig != null) ? AnimationMeshConfig.color : 16777215;
+		float r = (color >> 16 & 0xFF) / 255.0f;
+		float g = (color >> 8 & 0xFF) / 255.0f;
+		float b = (color & 0xFF) / 255.0f;
+		float a = 1.0f;
+
+		if (this.currentVertices == null || this.currentNormals == null) return;
+		float[] vertices = this.currentVertices.clone();
+		float[] normals = this.currentNormals.clone();
+		var layer = net.minecraft.client.renderer.rendertype.RenderTypes.entityTranslucent(texture != null ? texture : Identifier.fromNamespaceAndPath("minecraft", "textures/entity/steve.png"));
+		queue.submitCustomGeometry(matrices, layer, (entry, consumer) -> {
+			org.joml.Matrix4f matrix = entry.pose();
+			int[] indices = this.data.indexData;
+			float[] uvs = this.data.texData;
+			for (int i = 0; i < indices.length; i += 3) {
+				if (i + 2 >= indices.length) break;
+				for (int j = 0; j < 4; j++) {
+					int index = indices[i + (j == 3 ? 2 : j)];
+					float vw = vertices[index * 4 + 3];
+					float vx = vertices[index * 4] / vw;
+					float vy = vertices[index * 4 + 1] / vw;
+					float vz = vertices[index * 4 + 2] / vw;
+
+					float nx = normals[index * 3];
+					float ny = normals[index * 3 + 1];
+					float nz = normals[index * 3 + 2];
+
+					float u = uvs[index * 2];
+					float v = uvs[index * 2 + 1];
+
+					consumer.addVertex(matrix, vx, vy, vz).setColor(r, g, b, a).setUv(u, v).setOverlay(net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY).setLight(light).setNormal(entry, nx, ny, nz);
+				}
+			}
+		});
+	}
+
+	private Identifier getTexture(final AnimationMeshConfig AnimationMeshConfig) {
+		if (AnimationMeshConfig == null) {
+			return this.texture;
+		}
+		return (AnimationMeshConfig.texture == null) ? this.texture : AnimationMeshConfig.texture;
+	}
+}
