@@ -16,7 +16,7 @@ Use Java 25. Fabric and Quilt require Fabric API. Quilt Loader 0.30.2 uses the F
 
 | Version | Forge | Ornithe | Fabric | Quilt | NeoForge |
 | - | :-: | :-: | :-: | :-: | :-: |
-| 26.4.1 | 🟡 | ⚫ | ✅ | ⚫ | 🟡 |
+| 26.4.1 | 🟡 | ⚫ | ✅ | ⚫ | ✅ |
 | 26.3 | 🟡 | ⚫ | ✅ | ✅ | 🟡 |
 | 26.2 | ✅ | ⚫ | ✅ | ✅ | ✅ |
 | 26.1.2 | ✅ | ⚫ | ✅ | ✅ | 🟡 |
