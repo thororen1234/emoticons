@@ -1,0 +1,36 @@
+group = 'mchorse.emoticons'
+version = "1.0.0+mc${project.name}"
+base.archivesName = "emoticons-${parent.name}"
+java.toolchain.languageVersion = JavaLanguageVersion.of(project.javaVersion)
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://maven.neoforged.net/releases/' }
+}
+
+unimined.minecraft {
+    version project.name
+    minecraftRemapper.config {
+        ignoreConflicts(true)
+        if (project.parent.name == 'neoforge' && project.name != '1.20.1') {
+            withMappings { sink ->
+                sink.acceptMethod(project.mappingMember.newInstance('net/minecraft/client/gui/Gui', 'renderHotbar', '(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V'), 'renderNeoForgeHotbar')
+                sink.acceptMethod(project.mappingMember.newInstance('net/minecraft/world/entity/animal/horse/AbstractHorse', 'getInventory', '()Lnet/minecraft/world/Container;'), 'getNeoForgeInventory')
+            }
+        }
+    }
+    mappings {
+        if (project.parent.name == 'forge' || project.name == '1.20.1') searge()
+        else mojmap()
+        intermediary()
+        yarn(project.yarnBuild)
+        devNamespace 'yarn'
+    }
+    if (project.parent.name == 'forge') {
+        minecraftForge { loader project.loaderVersion }
+    } else {
+        neoForged { loader(project.name == '1.20.1' ? project.loaderVersion : project.loaderVersion.tokenize('.').last()) }
+    }
+}
+
+apply from: rootProject.file('forge/modern/sources.gradle')

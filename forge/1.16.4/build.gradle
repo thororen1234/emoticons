@@ -1,0 +1,10 @@
+plugins {
+    id 'java'
+    id 'com.gradleup.shadow' version '9.2.2'
+    id 'xyz.wagyourtail.unimined' version '1.4.1'
+}
+
+ext.loaderVersion = '35.1.37'
+ext.yarnBuild = 9
+ext.javaVersion = 8
+apply from: rootProject.file('forge/modern/legacy.gradle')

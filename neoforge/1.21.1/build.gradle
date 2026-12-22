@@ -1,0 +1,10 @@
+plugins {
+    id 'java'
+    id 'xyz.wagyourtail.unimined' version '1.4.1'
+}
+
+ext.mappingMember = net.fabricmc.tinyremapper.IMappingProvider.Member
+ext.loaderVersion = '21.1.268'
+ext.yarnBuild = 3
+ext.javaVersion = 21
+apply from: rootProject.file('forge/modern/legacy.gradle')

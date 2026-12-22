@@ -1,0 +1,88 @@
+import org.apache.tools.ant.filters.ReplaceTokens
+
+def mc = project.name
+def minor = mc.tokenize('.')[1] as int
+def old = minor <= 16
+def early = minor <= 18
+def simple = minor < 20 || mc == '1.20.1'
+def neo = project.parent.name == 'neoforge' && !simple
+def fabric = rootProject.file("fabric/$mc/src/main")
+def forge = rootProject.file('forge/modern')
+def keyEvent = early ? 'fml.event.lifecycle.FMLClientSetupEvent' : 'client.event.RegisterKeyMappingsEvent'
+def stop = old ? 'fml.event.server.FMLServerStoppedEvent' : 'event.server.ServerStoppedEvent'
+def tokens = [
+    clientDistributor: mc == '1.21.11' ? 'net.neoforged.neoforge.client.network.ClientPacketDistributor' : 'PacketDistributor',
+    remote: minor == 15 || mc == '1.16.4' ? 'net.minecraftforge.fml.network.NetworkHooks.getConnectionType(() -> connection) == net.minecraftforge.fml.network.ConnectionType.MODDED' : 'CHANNEL.isRemotePresent(connection)',
+    network: old ? 'fml.network' : 'network',
+    ground: minor == 15 ? 'onGround' : 'isOnGround()',
+    player: early ? 'getPlayer' : 'getEntity',
+    stopped: stop, stopName: stop.tokenize('.').last(),
+    keyEvent: keyEvent, keyType: keyEvent.tokenize('.').last(),
+    register: old ? 'net.minecraftforge.fml.client.registry.ClientRegistry::registerKeyBinding' :
+        early ? 'net.minecraftforge.fmlclient.registry.ClientRegistry::registerKeyBinding' : 'event::register',
+    partial: early ? 'getPartialRenderTick' : 'getPartialTick',
+    pose: early ? 'getMatrixStack' : 'getPoseStack',
+    buffers: early ? 'getBuffers' : 'getMultiBufferSource',
+    light: early ? 'getLight' : 'getPackedLight'
+]
+def generated = layout.buildDirectory.dir('generated/emoticons')
+def prepare = tasks.register('prepareEmoticons', Sync) {
+    inputs.properties(tokens)
+    filteringCharset = 'UTF-8'
+    into generated
+    from(new File(fabric, 'java')) {
+        exclude '**/MainEntrypoint.java', '**/ClientEntrypoint.java', '**/EmoteNetwork.java', '**/ClientEmoteNetwork.java'
+        if (simple) exclude '**/mixin/**'
+        filesMatching(['**/ClientProxy.java', '**/EmoteCatalog.java', '**/KeyboardHandler.java']) {
+            filter { line ->
+                if (line.startsWith('import net.fabricmc.')) return null
+                line.replace('FabricLoader.getInstance().getConfigDir()', 'java.nio.file.Paths.get("config")')
+                    .replace('KeyBindingHelper.registerKeyBinding', 'mchorse.emoticons.ClientEvents.registerKeyBinding')
+                    .replace('ClientTickEvents.END_CLIENT_TICK.register', 'mchorse.emoticons.ClientEvents.onTick')
+            }
+        }
+    }
+    from(new File(forge, 'legacy')) {
+        filter(ReplaceTokens, tokens: tokens)
+        if (minor == 15 || mc == '1.16.4') filter { it.replace('client.option.KeyBinding', 'client.options.KeyBinding') }
+    }
+    if (neo) from(new File(forge, 'neo')) {
+        filter(ReplaceTokens, tokens: tokens)
+    }
+    if (simple) from(new File(forge, 'simple')) {
+        filter(ReplaceTokens, tokens: tokens)
+    }
+}
+sourceSets.main.java.srcDir(prepare)
+
+configurations {
+    bundled
+}
+dependencies {
+    implementation 'com.google.code.gson:gson:2.10'
+    bundled 'javax.vecmath:vecmath:1.5.2'
+    implementation 'javax.vecmath:vecmath:1.5.2'
+}
+
+processResources {
+    from(new File(fabric, 'resources')) { include 'assets/**' }
+    if (!simple) from(new File(fabric, 'resources')) { include 'emoticons.mixins.json' }
+    from(rootProject.file(neo ? 'neoforge/26-common/resources' : 'forge/26-common/resources')) {
+        expand version: project.version, minecraft: mc
+    }
+    from(new File(forge, 'pack.mcmeta')) {
+        expand format: ['1.15.2':5, '1.16.4':6, '1.16.5':6, '1.17.1':7, '1.18.1':8, '1.18.2':8, '1.19.2':9, '1.19.4':13, '1.20.1':15, '1.20.4':22, '1.20.6':32, '1.21.1':34, '1.21.4':46, '1.21.11':75][mc]
+    }
+}
+
+compileJava.options.encoding = 'UTF-8'
+if (old) {
+    shadowJar {
+        configurations = [project.configurations.bundled]
+        archiveClassifier = 'shaded-dev'
+        relocate 'javax.vecmath', 'mchorse.emoticons.vecmath'
+    }
+    remapJar.inputFile.set(shadowJar.archiveFile)
+} else jar {
+    from({ configurations.bundled.collect { zipTree(it) } }) { include 'javax/vecmath/**' }
+}

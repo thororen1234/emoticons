@@ -1,0 +1,9 @@
+plugins {
+    id 'java'
+    id 'xyz.wagyourtail.unimined' version '1.4.1'
+}
+
+ext.loaderVersion = '37.1.1'
+ext.yarnBuild = 65
+ext.javaVersion = 16
+apply from: rootProject.file('forge/modern/legacy.gradle')
