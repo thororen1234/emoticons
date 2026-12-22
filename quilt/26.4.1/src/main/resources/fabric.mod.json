@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "emoticons",
+  "version": "${version}",
+  "name": "Emoticons",
+  "authors": ["mchorse"],
+  "license": "GPL-3.0-only",
+  "entrypoints": {
+    "main": ["mchorse.emoticons.MainEntrypoint"]
+  },
+  "mixins": ["emoticons.mixins.json"],
+  "depends": {
+    "quilt_loader": ">=0.30.1",
+    "minecraft": "26.4.1",
+    "java": ">=25"
+  }
+}

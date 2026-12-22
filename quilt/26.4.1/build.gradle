@@ -1,0 +1,36 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version '1.19.7'
+}
+
+group = 'mchorse.emoticons'
+version = "1.0.0+mc${project.name}"
+base.archivesName = 'emoticons-quilt'
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.name}"
+    implementation 'net.fabricmc:fabric-loader:0.20.1'
+}
+
+sourceSets.main.java {
+    srcDir '../../fabric/26-common/java'
+    srcDir '../../fabric/26.4.1/src/main/java'
+    exclude { entry ->
+        entry.file.toPath().startsWith(rootProject.file('fabric').toPath()) &&
+            entry.name in ['ClientEntrypoint.java', 'MainEntrypoint.java', 'Platform.java', 'ClientPlatform.java', 'ParticleEvents.java']
+    }
+}
+
+processResources {
+    inputs.property 'version', project.version
+    from('../../fabric/1.21.11/src/main/resources') {
+        exclude 'fabric.mod.json', 'emoticons.mixins.json'
+    }
+    filesMatching('fabric.mod.json') {
+        expand version: project.version
+    }
+}
