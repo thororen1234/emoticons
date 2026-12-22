@@ -8,6 +8,7 @@ import mchorse.emoticons.api.animation.model.AnimatorEmoticonsController;
 import mchorse.emoticons.capabilities.cosmetic.EmoteController;
 import mchorse.emoticons.capabilities.cosmetic.ICosmetic;
 import mchorse.emoticons.client.EmoteKeys;
+import mchorse.emoticons.common.EmoteAPI;
 import mchorse.emoticons.common.emotes.Emote;
 import mchorse.emoticons.common.emotes.Emotes;
 import net.minecraft.client.MinecraftClient;
@@ -101,8 +102,14 @@ public class GuiEmotes extends Screen {
 		this.settingButtons.clear();
 		this.buttons.clear();
 
-		this.addButton(new ButtonWidget(LIST_WIDTH + 5, PLAY_Y, 60, 20, new LiteralText("Play"), this::handleButtonClick));
-		this.addButton(new ButtonWidget(LIST_WIDTH + 70, PLAY_Y, 60, 20, new LiteralText("Stop"), this::handleButtonClick));
+		this.addButton(new ButtonWidget(LIST_WIDTH + 5, PLAY_Y, 60, 20, new LiteralText("Play"), button -> {
+			if (selectedIndex >= 0 && selectedIndex < filteredKeys.size()) {
+				EmoteAPI.setEmoteClient(filteredKeys.get(selectedIndex), MinecraftClient.getInstance().player);
+				MinecraftClient.getInstance().openScreen(null);
+			}
+		}));
+		this.addButton(new ButtonWidget(LIST_WIDTH + 70, PLAY_Y, 60, 20, new LiteralText("Stop"),
+				button -> EmoteAPI.setEmoteClient("", MinecraftClient.getInstance().player)));
 
 		int setX = LIST_WIDTH + 5;
 		int available = this.width - LIST_WIDTH - 10 - 5 * 5;
