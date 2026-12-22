@@ -1,6 +1,5 @@
 package mchorse.emoticons.api.animation.model;
 
-import com.google.common.collect.Maps;
 import mchorse.emoticons.skin_n_bones.api.animation.AnimationMesh;
 import mchorse.emoticons.skin_n_bones.api.animation.AnimationMeshConfig;
 import mchorse.emoticons.skin_n_bones.api.animation.model.AnimatorController;
@@ -8,12 +7,11 @@ import mchorse.emoticons.skin_n_bones.api.animation.model.AnimatorHeldItemConfig
 import mchorse.emoticons.skin_n_bones.api.bobj.BOBJArmature;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.util.math.MatrixStack;
-import java.util.Map;
-import net.minecraft.entity.Entity;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.DyedColorComponent;
+import net.minecraft.component.type.EquippableComponent;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.item.ArmorItem;
-import net.minecraft.item.Equipment;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.Identifier;
@@ -24,8 +22,6 @@ public class AnimatorEmoticonsController extends AnimatorController {
 	private static final int SLOT_LEGS = 2;
 	private static final int SLOT_CHEST = 3;
 	private static final int SLOT_HEAD = 4;
-
-	private static final Map<String, Identifier> ARMOR_TEXTURE_RES_MAP = Maps.newHashMap();
 
 	public ItemStack itemSlot;
 	public float itemSlotScale;
@@ -59,28 +55,20 @@ public class AnimatorEmoticonsController extends AnimatorController {
 			if (this.itemSlotScale > 0.0f) {
 				for (AnimatorHeldItemConfig config : this.userConfig.rightHands.values()) {
 					this.renderItem(livingBase, matrices, vertexConsumers, light, this.itemSlot, armature, config,
-							net.minecraft.client.render.model.json.ModelTransformation.Mode.THIRD_PERSON_RIGHT_HAND, scaleItems * this.itemSlotScale);
-				}
-			}
-		} else if (heldItem != null && this.userConfig.rightHands != null) {
-			for (AnimatorHeldItemConfig config : this.userConfig.rightHands.values()) {
-				this.renderItem(livingBase, matrices, vertexConsumers, light, heldItem, armature, config,
-						
+							net.minecraft.item.ModelTransformationMode.THIRD_PERSON_RIGHT_HAND, scaleItems * this.itemSlotScale);
 				}
 			}
 		} else {
 			if (heldItem != null && this.userConfig.rightHands != null) {
 				for (AnimatorHeldItemConfig config : this.userConfig.rightHands.values()) {
 					this.renderItem(livingBase, matrices, vertexConsumers, light, heldItem, armature, config,
-							net.minecraft.client.render.model.json.ModelTransformation.Mode.THIRD_PERSON_RIGHT_HAND, scaleItems);
-			}
-		}
+							net.minecraft.item.ModelTransformationMode.THIRD_PERSON_RIGHT_HAND, scaleItems);
 				}
 			}
 			if (offItem != null && this.userConfig.leftHands != null) {
 				for (AnimatorHeldItemConfig config : this.userConfig.leftHands.values()) {
 					this.renderItem(livingBase, matrices, vertexConsumers, light, offItem, armature, config,
-							net.minecraft.client.render.model.json.ModelTransformation.Mode.THIRD_PERSON_LEFT_HAND, scaleItems);
+							net.minecraft.item.ModelTransformationMode.THIRD_PERSON_LEFT_HAND, scaleItems);
 				}
 			}
 		}
@@ -109,14 +97,14 @@ public class AnimatorEmoticonsController extends AnimatorController {
 	private void updateArmorSlot(AnimationMeshConfig config, LivingEntity livingBase, int slot) {
 		ItemStack stack = livingBase.getEquippedStack(getSlot(slot));
 
-		if (stack != null && stack.getItem() instanceof ArmorItem) {
-			ArmorItem armor = (ArmorItem) stack.getItem();
-			config.visible = true;
-			config.texture = this.getArmorResource(livingBase, stack, slot, null);
-			config.color = -1;
+		EquippableComponent armor = stack.get(DataComponentTypes.EQUIPPABLE);
 
-			if (stack.contains(net.minecraft.component.DataComponentTypes.DYED_COLOR)) { net.minecraft.component.type.DyedColorComponent dyeable = stack.get(net.minecraft.component.DataComponentTypes.DYED_COLOR); float[] color = mchorse.mclib.utils.ColorUtils.toFloatArray(dyeable.rgb()); if (color != null) { this.color[0] = color[0]; this.color[1] = color[1]; this.color[2] = color[2]; } }
-			}
+		if (armor != null && armor.slot() == getSlot(slot) && armor.assetId().isPresent() && !stack.contains(DataComponentTypes.GLIDER)) {
+			Identifier asset = armor.assetId().get().getValue();
+			config.visible = true;
+			config.texture = Identifier.of(asset.getNamespace(), "textures/entity/equipment/"
+					+ (slot == SLOT_LEGS ? "humanoid_leggings/" : "humanoid/") + asset.getPath() + ".png");
+			config.color = DyedColorComponent.getColor(stack, -1);
 		} else {
 			config.visible = false;
 			config.color = -1;
@@ -135,33 +123,5 @@ public class AnimatorEmoticonsController extends AnimatorController {
 				return EquipmentSlot.FEET;
 		}
 		return EquipmentSlot.MAINHAND;
-	}
-
-	private Identifier getArmorResource(Entity entity,
-			ItemStack stack, int slot, String suffix) {
-		String texture = "iron"; // Fix for 1.21+
-		String namespace = "minecraft";
-		int index = texture.indexOf(':');
-
-		if (index != -1) {
-			namespace = texture.substring(0, index);
-			texture = texture.substring(index + 1);
-		}
-
-		String path = String.format("%s:textures/models/armor/%s_layer_%d%s.png", namespace, texture,
-				this.isLegSlot(slot) ? 2 : 1, suffix == null ? "" : String.format("_%s", suffix));
-
-		Identifier location = ARMOR_TEXTURE_RES_MAP.get(path);
-
-		if (location == null) {
-			location = Identifier.of(path);
-			ARMOR_TEXTURE_RES_MAP.put(path, location);
-		}
-
-		return location;
-	}
-
-	private boolean isLegSlot(int slot) {
-		return slot == SLOT_LEGS;
 	}
 }

@@ -1,0 +1,18 @@
+subprojects {
+    plugins.withId('java') {
+        configurations {
+            vecmath
+            implementation.extendsFrom(vecmath)
+        }
+
+        dependencies {
+            vecmath 'java3d:vecmath:1.5.2'
+        }
+
+        jar {
+            from({ zipTree(configurations.vecmath.singleFile) }) {
+                include 'javax/vecmath/**'
+            }
+        }
+    }
+}

@@ -62,19 +62,11 @@ public class AnimatorEmoticonsController extends AnimatorController {
 							net.minecraft.client.render.model.json.ModelTransformation.Mode.THIRD_PERSON_RIGHT_HAND, scaleItems * this.itemSlotScale);
 				}
 			}
-		} else if (heldItem != null && this.userConfig.rightHands != null) {
-			for (AnimatorHeldItemConfig config : this.userConfig.rightHands.values()) {
-				this.renderItem(livingBase, matrices, vertexConsumers, light, heldItem, armature, config,
-						
-				}
-			}
 		} else {
 			if (heldItem != null && this.userConfig.rightHands != null) {
 				for (AnimatorHeldItemConfig config : this.userConfig.rightHands.values()) {
 					this.renderItem(livingBase, matrices, vertexConsumers, light, heldItem, armature, config,
 							net.minecraft.client.render.model.json.ModelTransformation.Mode.THIRD_PERSON_RIGHT_HAND, scaleItems);
-			}
-		}
 				}
 			}
 			if (offItem != null && this.userConfig.leftHands != null) {

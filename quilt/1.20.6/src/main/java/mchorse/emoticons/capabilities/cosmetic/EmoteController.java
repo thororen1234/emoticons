@@ -166,7 +166,7 @@ public class EmoteController implements ICosmetic {
 	}
 
 	private String model(LivingEntity entity) {
-		String skin = entity instanceof AbstractClientPlayerEntity ? ((AbstractClientPlayerEntity) entity).getModel() : "default";
+		String skin = entity instanceof AbstractClientPlayerEntity ? ((AbstractClientPlayerEntity) entity).getSkinTextures().model().getName() : "default";
 		String style = ClientConfig.instance.model;
 		if ("3d".equals(style))
 			return skin + "_3d";
@@ -192,7 +192,7 @@ public class EmoteController implements ICosmetic {
 		if (controller.animation == null || controller.animation.meshes.isEmpty())
 			return false;
 		if (entity instanceof AbstractClientPlayerEntity && controller.userConfig.meshes.containsKey("body")) {
-			controller.userConfig.meshes.get("body").texture = ((AbstractClientPlayerEntity) entity).getSkinTexture();
+			controller.userConfig.meshes.get("body").texture = ((AbstractClientPlayerEntity) entity).getSkinTextures().texture();
 		}
 		controller.render(entity, matrices, vertexConsumers, light, yaw, delta);
 		// Emit effects at most once per simulation tick, regardless of frame rate or

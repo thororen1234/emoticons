@@ -17,7 +17,7 @@ import net.minecraft.client.render.model.json.ModelTransformation;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.util.math.Vector3f;
+import net.minecraft.util.math.Vec3f;
 import net.minecraft.util.math.Quaternion;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ArmorItem;
@@ -176,9 +176,9 @@ public class AnimatorController {
 			matrices.scale(scale, scale, scale);
 
 			if (livingBase.isSleeping()) {
-				matrices.multiply(Vector3f.POSITIVE_Y.getDegreesQuaternion(270.0f));
+				matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(270.0f));
 			} else {
-				matrices.multiply(Vector3f.POSITIVE_Y.getDegreesQuaternion(180.0f - (yaw - 180.0f)));
+				matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(180.0f - (yaw - 180.0f)));
 			}
 
 			this.renderAnimation(livingBase, matrices, vertexConsumers, light, this.animation.meshes.get(0), yaw,
@@ -191,7 +191,7 @@ public class AnimatorController {
 	public void renderAnimation(LivingEntity livingBase, MatrixStack matrices, VertexConsumerProvider vertexConsumers,
 			int light, AnimationMesh mesh, float yaw, float partialTicks) {
 		BOBJArmature armature = mesh.armature;
-		if (this.emote != null && this.emote.action.name.startsWith("emote_ragdoll_")) {
+		if (this.animator != null && this.animator.isRagdoll()) {
 			armature = mchorse.emoticons.ClientProxy.ragdoll;
 		}
 		this.setupBoneMatrices(livingBase, armature, yaw, partialTicks);
@@ -268,7 +268,7 @@ public class AnimatorController {
 				matrices.push();
 				applyBoneMatrix(matrices, head.mat);
 				matrices.translate(0.0f, 0.25f, 0.0f);
-				matrices.multiply(Vector3f.POSITIVE_Y.getDegreesQuaternion(180.0f));
+				matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(180.0f));
 				matrices.scale(0.625f, 0.625f, 0.625f);
 				/*
 				 * 1.15: ItemRenderer#renderHeldItem(ItemStack, LivingEntity, Type, boolean) is
@@ -310,9 +310,9 @@ public class AnimatorController {
 			applyBoneMatrix(matrices, bone.mat);
 			matrices.translate(config.x, config.y, config.z);
 			matrices.scale(scale * config.scaleX, scale * config.scaleY, scale * config.scaleZ);
-			matrices.multiply(Vector3f.POSITIVE_X.getDegreesQuaternion(config.rotateX));
-			matrices.multiply(Vector3f.POSITIVE_Y.getDegreesQuaternion(config.rotateY));
-			matrices.multiply(Vector3f.POSITIVE_Z.getDegreesQuaternion(config.rotateZ));
+			matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(config.rotateX));
+			matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(config.rotateY));
+			matrices.multiply(Vec3f.POSITIVE_Z.getDegreesQuaternion(config.rotateZ));
 			mc.getItemRenderer().renderItem(livingBase, stack, ModelTransformation.Mode.THIRD_PERSON_RIGHT_HAND, false,
 					matrices, vertexConsumers, livingBase.world, light, OverlayTexture.DEFAULT_UV);
 		} finally {

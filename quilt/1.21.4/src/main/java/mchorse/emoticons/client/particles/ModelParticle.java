@@ -1,6 +1,5 @@
 package mchorse.emoticons.client.particles;
 
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.util.Identifier;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.world.ClientWorld;
@@ -47,12 +46,16 @@ abstract class ModelParticle extends Particle {
 	 */
 	protected static ModelPart createModel(int textureU, int textureV) {
 		java.util.List<ModelPart.Cuboid> cuboids = new java.util.ArrayList<>();
-		cuboids.add(new ModelPart.Cuboid(textureU, textureV, -0.5F, -0.5F, 0.5F, 1.0F, 1.0F, 1.0F, 0.0F, 0.0F, 0.0F, false, 64.0F, 64.0F));
+		cuboids.add(new ModelPart.Cuboid(textureU, textureV, -0.5F, -0.5F, 0.5F, 1.0F, 1.0F, 1.0F, 0.0F, 0.0F, 0.0F, false, 64.0F, 64.0F, java.util.EnumSet.allOf(net.minecraft.util.math.Direction.class)));
 		return new ModelPart(cuboids, java.util.Collections.emptyMap());
 	}
 
 	@Override
-	public void buildGeometry(VertexConsumer buffer, Camera camera, float partialTicks) {
+	public void render(VertexConsumer buffer, Camera camera, float partialTicks) {
+	}
+
+	@Override
+	public void renderCustom(MatrixStack matrices, VertexConsumerProvider vertexConsumers, Camera camera, float partialTicks) {
 		float remaining = maxAge - age - partialTicks;
 		float shrink = Math.max(0, Math.min(1, remaining / 5F));
 		if (shrink == 0) return;
@@ -62,18 +65,13 @@ abstract class ModelParticle extends Particle {
 		double dy = MathHelper.lerp((double) partialTicks, prevPosY, y) - cameraPos.getY();
 		double dz = MathHelper.lerp((double) partialTicks, prevPosZ, z) - cameraPos.getZ();
 
-		MinecraftClient minecraft = MinecraftClient.getInstance();
-		VertexConsumerProvider.Immediate immediate = minecraft.getBufferBuilders().getEntityVertexConsumers();
-		VertexConsumer consumer = immediate.getBuffer(RenderLayer.getEntityCutoutNoCull(PARTICLES));
+		VertexConsumer consumer = vertexConsumers.getBuffer(RenderLayer.getEntityCutoutNoCull(PARTICLES));
 
-		MatrixStack matrices = new MatrixStack();
 		matrices.push();
 		matrices.translate(dx, dy, dz);
 		float size = scale * shrink;
 		matrices.scale(size, size, size);
 		model.render(matrices, consumer, getBrightness(partialTicks), OverlayTexture.DEFAULT_UV);
 		matrices.pop();
-
-		immediate.draw();
 	}
 }

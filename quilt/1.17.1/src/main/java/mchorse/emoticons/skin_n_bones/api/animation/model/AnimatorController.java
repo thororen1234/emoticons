@@ -184,7 +184,7 @@ public class AnimatorController {
 	public void renderAnimation(LivingEntity livingBase, MatrixStack matrices, VertexConsumerProvider vertexConsumers,
 			int light, AnimationMesh mesh, float yaw, float partialTicks) {
 		BOBJArmature armature = mesh.armature;
-		if (this.emote != null && this.emote.action.name.startsWith("emote_ragdoll_")) {
+		if (this.animator != null && this.animator.isRagdoll()) {
 			armature = mchorse.emoticons.ClientProxy.ragdoll;
 		}
 		this.setupBoneMatrices(livingBase, armature, yaw, partialTicks);
@@ -298,7 +298,7 @@ public class AnimatorController {
 			matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(config.rotateX));
 			matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(config.rotateY));
 			matrices.multiply(Vec3f.POSITIVE_Z.getDegreesQuaternion(config.rotateZ));
-			mc.getItemRenderer().renderItem(livingBase, stack, ModelTransformation.Mode.THIRD_PERSON_RIGHT_HAND, left, matrices, vertexConsumers, livingBase.world, light, OverlayTexture.DEFAULT_UV, livingBase.getId());
+			mc.getItemRenderer().renderItem(livingBase, stack, ModelTransformation.Mode.THIRD_PERSON_RIGHT_HAND, false, matrices, vertexConsumers, livingBase.world, light, OverlayTexture.DEFAULT_UV, livingBase.getId());
 		} finally {
 			matrices.pop();
 		}

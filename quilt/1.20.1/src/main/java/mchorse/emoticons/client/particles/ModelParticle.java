@@ -47,7 +47,7 @@ abstract class ModelParticle extends Particle {
 	 */
 	protected static ModelPart createModel(int textureU, int textureV) {
 		java.util.List<ModelPart.Cuboid> cuboids = new java.util.ArrayList<>();
-		cuboids.add(new ModelPart.Cuboid(textureU, textureV, -0.5F, -0.5F, 0.5F, 1.0F, 1.0F, 1.0F, 0.0F, 0.0F, 0.0F, false, 64.0F, 64.0F));
+		cuboids.add(new ModelPart.Cuboid(textureU, textureV, -0.5F, -0.5F, 0.5F, 1.0F, 1.0F, 1.0F, 0.0F, 0.0F, 0.0F, false, 64.0F, 64.0F, java.util.EnumSet.allOf(net.minecraft.util.math.Direction.class)));
 		return new ModelPart(cuboids, java.util.Collections.emptyMap());
 	}
 

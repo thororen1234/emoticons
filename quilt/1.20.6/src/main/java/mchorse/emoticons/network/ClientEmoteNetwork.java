@@ -7,18 +7,17 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.player.PlayerEntity;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import java.util.*;
-import net.minecraft.network.PacketByteBuf;
 
 public final class ClientEmoteNetwork {
 	private static final Map<UUID, Pending> STATES = new HashMap<>();
 	public static void init() {
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> STATES.clear());
-		ClientPlayNetworking.registerGlobalReceiver(EmoteNetwork.CHANNEL, (client, handler, buffer, responseSender) -> {
-			UUID id = buffer.readUuid();
-			String key = buffer.readString(128);
-			int age = Math.max(0, buffer.readInt());
+		ClientPlayNetworking.registerGlobalReceiver(EmoteNetwork.Update.ID, (payload, context) -> {
+			MinecraftClient client = context.client();
+			UUID id = payload.id();
+			String key = payload.key();
+			int age = Math.max(0, payload.age());
 			client.execute(() -> {
 			if (key.isEmpty()) {
 				STATES.remove(id);
@@ -36,10 +35,8 @@ public final class ClientEmoteNetwork {
 		});
 	}
 	public static void send(String key) {
-		if (ClientPlayNetworking.canSend(EmoteNetwork.CHANNEL)) {
-			PacketByteBuf buffer = PacketByteBufs.create();
-			buffer.writeString(key, 128);
-			ClientPlayNetworking.send(EmoteNetwork.CHANNEL, buffer);
+		if (ClientPlayNetworking.canSend(EmoteNetwork.Request.ID)) {
+			ClientPlayNetworking.send(new EmoteNetwork.Request(key));
 		}
 	}
 	public static void tick(MinecraftClient client) {

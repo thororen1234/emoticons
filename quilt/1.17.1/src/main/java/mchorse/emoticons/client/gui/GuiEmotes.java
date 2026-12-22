@@ -8,6 +8,7 @@ import mchorse.emoticons.api.animation.model.AnimatorEmoticonsController;
 import mchorse.emoticons.capabilities.cosmetic.EmoteController;
 import mchorse.emoticons.capabilities.cosmetic.ICosmetic;
 import mchorse.emoticons.client.EmoteKeys;
+import mchorse.emoticons.common.EmoteAPI;
 import mchorse.emoticons.common.emotes.Emote;
 import mchorse.emoticons.common.emotes.Emotes;
 import net.minecraft.client.MinecraftClient;
@@ -107,7 +108,10 @@ public class GuiEmotes extends Screen {
 			@Override
 			public void onClick(double mouseX, double mouseY) {
 				super.onClick(mouseX, mouseY);
-				handleButtonClick(this);
+				if (selectedIndex >= 0 && selectedIndex < filteredKeys.size()) {
+					EmoteAPI.setEmoteClient(filteredKeys.get(selectedIndex), MinecraftClient.getInstance().player);
+					client.setScreen(null);
+				}
 			}
 
 			@Override
@@ -117,7 +121,7 @@ public class GuiEmotes extends Screen {
 			@Override
 			public void onClick(double mouseX, double mouseY) {
 				super.onClick(mouseX, mouseY);
-				handleButtonClick(this);
+				EmoteAPI.setEmoteClient("", MinecraftClient.getInstance().player);
 			}
 
 			@Override
@@ -271,7 +275,6 @@ public class GuiEmotes extends Screen {
 		matrices.push();
 		matrices.translate(x,  y,  100.0f);
 		matrices.scale(-scale,  scale,  scale);
-		matrices.multiply(net.minecraft.util.math.Vec3f.POSITIVE_Y.getDegreesQuaternion(180.0f));
 		matrices.multiply(net.minecraft.util.math.Vec3f.POSITIVE_Z.getDegreesQuaternion(180.0f));
 		matrices.multiply(net.minecraft.util.math.Vec3f.POSITIVE_Y.getDegreesQuaternion(previewRotation));
 		DiffuseLighting.enableGuiDepthLighting();

@@ -8,12 +8,14 @@ import mchorse.emoticons.api.animation.model.AnimatorEmoticonsController;
 import mchorse.emoticons.capabilities.cosmetic.EmoteController;
 import mchorse.emoticons.capabilities.cosmetic.ICosmetic;
 import mchorse.emoticons.client.EmoteKeys;
+import mchorse.emoticons.common.EmoteAPI;
 import mchorse.emoticons.common.emotes.Emote;
 import mchorse.emoticons.common.emotes.Emotes;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.DiffuseLighting;
 import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.gui.screen.Screen;
 import com.mojang.blaze3d.platform.GlStateManager;
@@ -26,8 +28,9 @@ import java.util.List;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.RotationAxis;
 
 public class GuiEmotes extends Screen {
 
@@ -60,7 +63,7 @@ public class GuiEmotes extends Screen {
 	private int lastMouseX = 0;
 
 	public GuiEmotes() {
-		super(new LiteralText(""));
+		super(Text.literal(""));
 		MinecraftClient mc = MinecraftClient.getInstance();
 		this.keys = ClientProxy.keys;
 
@@ -103,26 +106,14 @@ public class GuiEmotes extends Screen {
 		this.settingButtons.clear();
 		
 
-		this.addDrawableChild(new ClickableWidget(LIST_WIDTH + 5, PLAY_Y, 60, 20, new LiteralText("Play")) {
-			@Override
-			public void onClick(double mouseX, double mouseY) {
-				super.onClick(mouseX, mouseY);
-				handleButtonClick(this);
+		this.addDrawableChild(ButtonWidget.builder(Text.literal("Play"), button -> {
+			if (selectedIndex >= 0 && selectedIndex < filteredKeys.size()) {
+				EmoteAPI.setEmoteClient(filteredKeys.get(selectedIndex), MinecraftClient.getInstance().player);
+				client.setScreen(null);
 			}
-
-			@Override
-			public void appendNarrations(net.minecraft.client.gui.screen.narration.NarrationMessageBuilder builder) {}
-		});
-		this.addDrawableChild(new ClickableWidget(LIST_WIDTH + 70, PLAY_Y, 60, 20, new LiteralText("Stop")) {
-			@Override
-			public void onClick(double mouseX, double mouseY) {
-				super.onClick(mouseX, mouseY);
-				handleButtonClick(this);
-			}
-
-			@Override
-			public void appendNarrations(net.minecraft.client.gui.screen.narration.NarrationMessageBuilder builder) {}
-		});
+		}).dimensions(LIST_WIDTH + 5, PLAY_Y, 60, 20).build());
+		this.addDrawableChild(ButtonWidget.builder(Text.literal("Stop"), button -> EmoteAPI.setEmoteClient("", MinecraftClient.getInstance().player))
+				.dimensions(LIST_WIDTH + 70, PLAY_Y, 60, 20).build());
 
 		int setX = LIST_WIDTH + 5;
 		int available = this.width - LIST_WIDTH - 10 - 5 * 5;
@@ -137,15 +128,8 @@ public class GuiEmotes extends Screen {
 		for (int i = 0; i < 6; i++) {
 			final int index = i;
 			int setW = setTotal > available ? Math.max(20, available * setWidths[i] / setTotal) : setWidths[i];
-			ClickableWidget setBtn = new ClickableWidget(setX, SETTINGS_Y, setW, BTN_HEIGHT, new LiteralText(settingLabel(i))) {
-				@Override
-				public void onClick(double mouseX, double mouseY) {
-					super.onClick(mouseX, mouseY);
-					toggleSetting(index);
-				}
-				@Override
-				public void appendNarrations(net.minecraft.client.gui.screen.narration.NarrationMessageBuilder builder) {}
-			};
+			ClickableWidget setBtn = ButtonWidget.builder(Text.literal(settingLabel(i)), button -> toggleSetting(index))
+					.dimensions(setX, SETTINGS_Y, setW, BTN_HEIGHT).build();
 
 			this.settingButtons.add(setBtn);
 			this.addDrawableChild(setBtn);
@@ -159,15 +143,8 @@ public class GuiEmotes extends Screen {
 			String emoteName = this.keys.emotes.get(i);
 			String label = (i + 1) + ": " + formatEmoteName(emoteName);
 			int btnX = LIST_WIDTH + 5 + i * (btnW + 5);
-			ClickableWidget btn = new ClickableWidget(btnX, btnY, btnW, BTN_HEIGHT, new LiteralText(label)) {
-				@Override
-				public void onClick(double mouseX, double mouseY) {
-					super.onClick(mouseX, mouseY);
-					handleButtonClick(this);
-				}
-				@Override
-				public void appendNarrations(net.minecraft.client.gui.screen.narration.NarrationMessageBuilder builder) {}
-			};
+			ClickableWidget btn = ButtonWidget.builder(Text.literal(label), this::handleButtonClick)
+					.dimensions(btnX, btnY, btnW, BTN_HEIGHT).build();
 			this.slotButtons.add(btn);
 			this.addDrawableChild(btn);
 		}
@@ -271,9 +248,8 @@ public class GuiEmotes extends Screen {
 		matrices.push();
 		matrices.translate(x,  y,  100.0f);
 		matrices.scale(-scale,  scale,  scale);
-		matrices.multiply(net.minecraft.util.math.Vec3f.POSITIVE_Y.getDegreesQuaternion(180.0f));
-		matrices.multiply(net.minecraft.util.math.Vec3f.POSITIVE_Z.getDegreesQuaternion(180.0f));
-		matrices.multiply(net.minecraft.util.math.Vec3f.POSITIVE_Y.getDegreesQuaternion(previewRotation));
+		matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(180.0f));
+		matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(previewRotation));
 		DiffuseLighting.enableGuiDepthLighting();
 						com.mojang.blaze3d.systems.RenderSystem.disableCull();
 		VertexConsumerProvider.Immediate vertexConsumers = mc.getBufferBuilders().getEntityVertexConsumers();
@@ -374,7 +350,7 @@ public class GuiEmotes extends Screen {
 	}
 
 	@Override
-	public boolean isPauseScreen() {
+	public boolean shouldPause() {
 		return false;
 	}
 
@@ -419,7 +395,7 @@ public class GuiEmotes extends Screen {
 
 	private void updateSlotButton(int idx) {
 		if (idx < slotButtons.size()) {
-			slotButtons.get(idx).setMessage(new LiteralText((idx + 1) + ": " + formatEmoteName(this.keys.emotes.get(idx))));
+			slotButtons.get(idx).setMessage(Text.literal((idx + 1) + ": " + formatEmoteName(this.keys.emotes.get(idx))));
 		}
 	}
 
@@ -479,7 +455,7 @@ public class GuiEmotes extends Screen {
 		}
 
 		if (index < settingButtons.size()) {
-			settingButtons.get(index).setMessage(new LiteralText(settingLabel(index)));
+			settingButtons.get(index).setMessage(Text.literal(settingLabel(index)));
 		}
 	}
 
