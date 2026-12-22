@@ -6,6 +6,7 @@ import mchorse.emoticons.api.animation.model.AnimatorEmoticonsController;
 import mchorse.emoticons.skin_n_bones.api.bobj.BOBJArmature;
 import mchorse.emoticons.skin_n_bones.api.bobj.BOBJBone;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.particle.EntityEffectParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 
 public class StarPowerEmote extends Emote {
@@ -56,8 +57,8 @@ public class StarPowerEmote extends Emote {
 			}
 
 			for (int i = 0, c = 7; i < c; i++) {
-				entity.getWorld().addParticle(ParticleTypes.ENTITY_EFFECT, result.x + this.rand.nextDouble() * 0.05 - 0.025,
-						result.y - 0.1, result.z + this.rand.nextDouble() * 0.05 - 0.025, r, g, b);
+				entity.getWorld().addParticle(EntityEffectParticleEffect.create(ParticleTypes.ENTITY_EFFECT, r, g, b), result.x + this.rand.nextDouble() * 0.05 - 0.025,
+						result.y - 0.1, result.z + this.rand.nextDouble() * 0.05 - 0.025, 0, 0, 0);
 			}
 		}
 	}

@@ -105,9 +105,9 @@ public class AnimatorController {
 			RenderSystem.enableDepthTest();
 
 			float guiScale = this.userConfig.scaleGui;
-			GL11.glPushMatrix();
-			GL11.glTranslatef((float) x, (float) y, 0.0f);
-			GL11.glScalef(scale * guiScale, scale * guiScale, scale * guiScale);
+			matrices.push();
+			matrices.translate((float) x, (float) y, 0.0f);
+			matrices.scale(scale * guiScale, scale * guiScale, scale * guiScale);
 
 			float prevYawHead = player.headYaw;
 			float prevPrevYawHead = player.prevHeadYaw;
@@ -126,7 +126,7 @@ public class AnimatorController {
 			player.setPitch(lastPitch);
 			player.setPitch(prevPrevPitch);
 
-			GL11.glPopMatrix();
+			matrices.pop();
 			RenderSystem.disableDepthTest();
 			DiffuseLighting.disableGuiDepthLighting();
 		}
@@ -169,9 +169,9 @@ public class AnimatorController {
 			matrices.scale(scale, scale, scale);
 
 			if (livingBase.isSleeping()) {
-				matrices.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_Y.rotationDegrees(270.0f));
+				matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(270.0f));
 			} else {
-				matrices.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_Y.rotationDegrees(180.0f - (yaw - 180.0f)));
+				matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(180.0f - (yaw - 180.0f)));
 			}
 
 			this.renderAnimation(livingBase, matrices, vertexConsumers, light, this.animation.meshes.get(0), yaw,
@@ -184,7 +184,7 @@ public class AnimatorController {
 	public void renderAnimation(LivingEntity livingBase, MatrixStack matrices, VertexConsumerProvider vertexConsumers,
 			int light, AnimationMesh mesh, float yaw, float partialTicks) {
 		BOBJArmature armature = mesh.armature;
-		if (this.emote != null && this.emote.action.name.startsWith("emote_ragdoll_")) {
+		if (this.animator != null && this.animator.isRagdoll()) {
 			armature = mchorse.emoticons.ClientProxy.ragdoll;
 		}
 		this.setupBoneMatrices(livingBase, armature, yaw, partialTicks);
@@ -195,24 +195,9 @@ public class AnimatorController {
 		}
 
 		/*
-		 * The BOBJ meshes still draw through legacy immediate-mode GL, which no longer
-		 * sees the entity transform in 1.15 (the modelview matrix is identity while the
-		 * world renders). Pushing the MatrixStack's model matrix onto the GL stack is
-		 * exactly what vanilla does for its own unbatched passes, e.g.
-		 * ParticleManager#renderParticles.
+		 * Now rendering using modern VertexConsumer
 		 */
-		GL11.glPushMatrix();
-		this.setupMatrix(matrices);
-		RenderSystem.enableDepthTest();
-		RenderSystem.depthMask(true);
-		DiffuseLighting.enableGuiDepthLighting();
-		boolean lit = RenderLightmap.set(livingBase, partialTicks);
-		this.animation.render(this.userConfig.meshes);
-		if (lit) {
-			RenderLightmap.unset();
-		}
-		DiffuseLighting.disableGuiDepthLighting();
-		GL11.glPopMatrix();
+		this.animation.render(this.userConfig.meshes, matrices, vertexConsumers, light);
 
 		/* Items go through the new pipeline, so they use the MatrixStack directly. */
 		this.renderItems(livingBase, matrices, vertexConsumers, light, armature);
@@ -261,7 +246,7 @@ public class AnimatorController {
 				matrices.push();
 				applyBoneMatrix(matrices, head.mat);
 				matrices.translate(0.0f, 0.25f, 0.0f);
-				matrices.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_Y.rotationDegrees(180.0f));
+				matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(180.0f));
 				matrices.scale(0.625f, 0.625f, 0.625f);
 				/*
 				 * 1.15: ItemRenderer#renderHeldItem(ItemStack, LivingEntity, Type, boolean) is
@@ -283,18 +268,17 @@ public class AnimatorController {
 
 		float scale = this.userConfig.scaleItems;
 		ItemStack mainItem = livingBase.getEquippedStack(EquipmentSlot.MAINHAND);
-
 		ItemStack offItem = livingBase.getEquippedStack(EquipmentSlot.OFFHAND);
 
 		if (mainItem != null && this.userConfig.rightHands != null) {
 			for (AnimatorHeldItemConfig config : this.userConfig.rightHands.values()) {
-				this.renderItem(livingBase, matrices, vertexConsumers, light, mainItem, armature, config, net.minecraft.client.render.model.json.ModelTransformation.Mode.THIRD_PERSON_RIGHT_HAND, scale);
+				this.renderItem(livingBase, matrices, vertexConsumers, light, mainItem, armature, config, ModelTransformation.Mode.THIRD_PERSON_RIGHT_HAND, scale);
 			}
 		}
 
 		if (offItem != null && this.userConfig.leftHands != null) {
 			for (AnimatorHeldItemConfig config : this.userConfig.leftHands.values()) {
-				this.renderItem(livingBase, matrices, vertexConsumers, light, offItem, armature, config, net.minecraft.client.render.model.json.ModelTransformation.Mode.THIRD_PERSON_LEFT_HAND, scale);
+				this.renderItem(livingBase, matrices, vertexConsumers, light, offItem, armature, config, ModelTransformation.Mode.THIRD_PERSON_LEFT_HAND, scale);
 			}
 		}
 	}
@@ -302,6 +286,7 @@ public class AnimatorController {
 	public void renderItem(LivingEntity livingBase, MatrixStack matrices, VertexConsumerProvider vertexConsumers,
 			int light, ItemStack stack, BOBJArmature armature, AnimatorHeldItemConfig config, Object type,
 			float scale) {
+		boolean left = type == ModelTransformation.Mode.THIRD_PERSON_LEFT_HAND;
 		BOBJBone bone = armature.bones.get(config.boneName);
 		if (bone == null || vertexConsumers == null)
 			return;
@@ -309,10 +294,10 @@ public class AnimatorController {
 		try {
 			applyBoneMatrix(matrices, bone.mat);
 			matrices.translate(config.x, config.y, config.z);
-			matrices.scale(scale * config.scaleX, scale * config.scaleY, scale * config.scaleZ);
-			matrices.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_X.rotationDegrees(config.rotateX));
-			matrices.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_Y.rotationDegrees(config.rotateY));
-			matrices.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_Z.rotationDegrees(config.rotateZ));
+			matrices.scale((left ? -scale : scale) * config.scaleX, scale * config.scaleY, scale * config.scaleZ);
+			matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(config.rotateX));
+			matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(config.rotateY));
+			matrices.multiply(Vec3f.POSITIVE_Z.getDegreesQuaternion(config.rotateZ));
 			mc.getItemRenderer().renderItem(livingBase, stack, ModelTransformation.Mode.THIRD_PERSON_RIGHT_HAND, false, matrices, vertexConsumers, livingBase.getWorld(), light, OverlayTexture.DEFAULT_UV, livingBase.getId());
 		} finally {
 			matrices.pop();

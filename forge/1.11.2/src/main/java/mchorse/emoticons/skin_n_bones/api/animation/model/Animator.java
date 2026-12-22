@@ -240,7 +240,7 @@ public class Animator implements IAnimator {
         if (this.active != null) {
             this.active.apply(armature, n);
         }
-        if (this.lastActive != null && this.lastActive.isFading()) {
+        if (this.lastActive != null && this.lastActive.isFading() && this.lastActive.customArmature == this.active.customArmature) {
             this.lastActive.applyInactive(armature, n, 1.0f - this.lastActive.getFadeFactor(n));
         }
         for (final ActionPlayback playback : this.actions) {

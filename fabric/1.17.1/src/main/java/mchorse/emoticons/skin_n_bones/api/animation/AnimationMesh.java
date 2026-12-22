@@ -4,19 +4,11 @@ import mchorse.emoticons.skin_n_bones.api.bobj.BOBJArmature;
 import mchorse.emoticons.skin_n_bones.api.bobj.BOBJBone;
 import mchorse.emoticons.skin_n_bones.api.bobj.CompiledData;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.DiffuseLighting;
 import net.minecraft.util.Identifier;
-import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.systems.RenderSystem;
-import org.lwjgl.BufferUtils;
-import org.lwjgl.opengl.GL11;
-import org.lwjgl.opengl.GL15;
 
 import javax.vecmath.Matrix4f;
 import javax.vecmath.Vector3f;
 import javax.vecmath.Vector4f;
-import java.nio.FloatBuffer;
-import java.nio.IntBuffer;
 
 public class AnimationMesh {
 	public Animation owner;
@@ -25,14 +17,6 @@ public class AnimationMesh {
 	public CompiledData data;
 	public BOBJArmature armature;
 	public BOBJArmature currentArmature;
-	public FloatBuffer vertices;
-	public FloatBuffer normals;
-	public FloatBuffer textcoords;
-	public IntBuffer indices;
-	public int vertexBuffer;
-	public int normalBuffer;
-	public int texCoordBuffer;
-	public int indexBuffer;
 	public float[] currentVertices;
 	public float[] currentNormals;
 
@@ -41,48 +25,6 @@ public class AnimationMesh {
 		this.name = name;
 		this.data = compiledData;
 		(this.armature = this.data.mesh.armature).initArmature();
-		this.initBuffers();
-	}
-
-	private void initBuffers() {
-		this.vertices = BufferUtils.createFloatBuffer(this.data.posData.length);
-		this.vertices.put(this.data.posData).flip();
-		this.normals = BufferUtils.createFloatBuffer(this.data.normData.length);
-		this.normals.put(this.data.normData).flip();
-		this.textcoords = BufferUtils.createFloatBuffer(this.data.texData.length);
-		this.textcoords.put(this.data.texData).flip();
-		this.indices = BufferUtils.createIntBuffer(this.data.indexData.length);
-		this.indices.put(this.data.indexData).flip();
-		GL15.glBindBuffer(34962, this.vertexBuffer = GL15.glGenBuffers());
-		GL15.glBufferData(34962, this.vertices, 35048);
-		GL15.glBindBuffer(34962, this.normalBuffer = GL15.glGenBuffers());
-		GL15.glBufferData(34962, this.normals, 35044);
-		GL15.glBindBuffer(34962, this.texCoordBuffer = GL15.glGenBuffers());
-		GL15.glBufferData(34962, this.textcoords, 35044);
-		GL15.glBindBuffer(34963, this.indexBuffer = GL15.glGenBuffers());
-		GL15.glBufferData(34963, this.indices, 35044);
-		GL15.glBindBuffer(34962, 0);
-		GL15.glBindBuffer(34963, 0);
-	}
-
-	public void setFiltering(final int n) {
-		GL11.glTexParameteri(3553, 10241, n);
-		GL11.glTexParameteri(3553, 10240, n);
-	}
-
-	public int getFiltering() {
-		return GL11.glGetTexParameteri(3553, 10241);
-	}
-
-	public void delete() {
-		GL15.glDeleteBuffers(this.vertexBuffer);
-		GL15.glDeleteBuffers(this.normalBuffer);
-		GL15.glDeleteBuffers(this.texCoordBuffer);
-		GL15.glDeleteBuffers(this.indexBuffer);
-		this.vertices = null;
-		this.normals = null;
-		this.textcoords = null;
-		this.indices = null;
 	}
 
 	public void updateMesh() {
@@ -134,22 +76,6 @@ public class AnimationMesh {
 		}
 		this.currentVertices = array;
 		this.currentNormals = array2;
-		this.updateVertices(array);
-		this.updateNormals(array2);
-	}
-
-	public void updateVertices(final float[] src) {
-		this.vertices.clear();
-		this.vertices.put(src).flip();
-		GL15.glBindBuffer(34962, this.vertexBuffer);
-		GL15.glBufferData(34962, this.vertices, 35048);
-	}
-
-	public void updateNormals(final float[] src) {
-		this.normals.clear();
-		this.normals.put(src).flip();
-		GL15.glBindBuffer(34962, this.normalBuffer);
-		GL15.glBufferData(34962, this.normals, 35048);
 	}
 
 	public void render(final MinecraftClient minecraft, final AnimationMeshConfig AnimationMeshConfig, net.minecraft.client.util.math.MatrixStack matrices, net.minecraft.client.render.VertexConsumerProvider vertexConsumers, int light) {

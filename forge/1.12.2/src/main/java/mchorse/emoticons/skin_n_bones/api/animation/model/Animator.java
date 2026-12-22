@@ -381,7 +381,7 @@ public class Animator implements IAnimator
             this.active.apply(armature, partialTicks);
         }
 
-        if (this.lastActive != null && this.lastActive.isFading())
+        if (this.lastActive != null && this.lastActive.isFading() && this.lastActive.customArmature == this.active.customArmature)
         {
             this.lastActive.applyInactive(armature, partialTicks, 1 - this.lastActive.getFadeFactor(partialTicks));
         }

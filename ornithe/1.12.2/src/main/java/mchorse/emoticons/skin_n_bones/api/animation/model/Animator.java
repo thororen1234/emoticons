@@ -186,11 +186,17 @@ public class Animator implements IAnimator {
 	}
 
 	@Override
+	public boolean isRagdoll() {
+		return this.active != null && this.active.action.name.startsWith("emote_ragdoll_");
+	}
+
+	@Override
 	public void applyActions(final BOBJArmature armature, final float n) {
 		if (this.active != null) {
 			this.active.apply(armature, n);
 		}
-		if (this.lastActive != null && this.lastActive.isFading()) {
+		if (this.lastActive != null && this.lastActive.isFading()
+				&& this.lastActive.action.name.startsWith("emote_ragdoll_") == this.isRagdoll()) {
 			this.lastActive.applyInactive(armature, n, 1.0f - this.lastActive.getFadeFactor(n));
 		}
 		for (final ActionPlayback playback : this.actions) {

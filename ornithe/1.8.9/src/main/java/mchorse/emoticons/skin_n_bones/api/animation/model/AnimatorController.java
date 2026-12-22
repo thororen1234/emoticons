@@ -172,7 +172,7 @@ public class AnimatorController {
 
 	public void renderAnimation(LivingEntity livingBase, AnimationMesh mesh, float yaw, float partialTicks) {
 		BOBJArmature armature = mesh.armature;
-		if (this.emote != null && this.emote.action.name.startsWith("emote_ragdoll_")) {
+		if (this.animator != null && this.animator.isRagdoll()) {
 			armature = mchorse.emoticons.ClientProxy.ragdoll;
 		}
 		this.setupBoneMatrices(livingBase, armature, yaw, partialTicks);

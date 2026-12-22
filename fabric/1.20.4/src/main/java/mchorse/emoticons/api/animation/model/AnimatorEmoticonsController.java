@@ -59,28 +59,20 @@ public class AnimatorEmoticonsController extends AnimatorController {
 			if (this.itemSlotScale > 0.0f) {
 				for (AnimatorHeldItemConfig config : this.userConfig.rightHands.values()) {
 					this.renderItem(livingBase, matrices, vertexConsumers, light, this.itemSlot, armature, config,
-							net.minecraft.client.render.model.json.ModelTransformation.Mode.THIRD_PERSON_RIGHT_HAND, scaleItems * this.itemSlotScale);
-				}
-			}
-		} else if (heldItem != null && this.userConfig.rightHands != null) {
-			for (AnimatorHeldItemConfig config : this.userConfig.rightHands.values()) {
-				this.renderItem(livingBase, matrices, vertexConsumers, light, heldItem, armature, config,
-						
+							net.minecraft.client.render.model.json.ModelTransformationMode.THIRD_PERSON_RIGHT_HAND, scaleItems * this.itemSlotScale);
 				}
 			}
 		} else {
 			if (heldItem != null && this.userConfig.rightHands != null) {
 				for (AnimatorHeldItemConfig config : this.userConfig.rightHands.values()) {
 					this.renderItem(livingBase, matrices, vertexConsumers, light, heldItem, armature, config,
-							net.minecraft.client.render.model.json.ModelTransformation.Mode.THIRD_PERSON_RIGHT_HAND, scaleItems);
-			}
-		}
+							net.minecraft.client.render.model.json.ModelTransformationMode.THIRD_PERSON_RIGHT_HAND, scaleItems);
 				}
 			}
 			if (offItem != null && this.userConfig.leftHands != null) {
 				for (AnimatorHeldItemConfig config : this.userConfig.leftHands.values()) {
 					this.renderItem(livingBase, matrices, vertexConsumers, light, offItem, armature, config,
-							net.minecraft.client.render.model.json.ModelTransformation.Mode.THIRD_PERSON_LEFT_HAND, scaleItems);
+							net.minecraft.client.render.model.json.ModelTransformationMode.THIRD_PERSON_LEFT_HAND, scaleItems);
 				}
 			}
 		}

@@ -8,7 +8,6 @@ import mchorse.emoticons.skin_n_bones.api.bobj.BOBJLoader;
 import mchorse.emoticons.skin_n_bones.api.bobj.CompiledData;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.util.Identifier;
-import org.lwjgl.opengl.GL15;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -62,9 +61,6 @@ public class Animation {
 	}
 
 	public void delete() {
-		for (AnimationMesh mesh : this.meshes) {
-			mesh.delete();
-		}
 		this.meshes.clear();
 	}
 

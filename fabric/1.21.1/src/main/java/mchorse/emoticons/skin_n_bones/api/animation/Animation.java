@@ -8,7 +8,6 @@ import mchorse.emoticons.skin_n_bones.api.bobj.BOBJLoader;
 import mchorse.emoticons.skin_n_bones.api.bobj.CompiledData;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.util.Identifier;
-import org.lwjgl.opengl.GL15;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -62,17 +61,12 @@ public class Animation {
 	}
 
 	public void delete() {
-		for (AnimationMesh mesh : this.meshes) {
-			mesh.delete();
-		}
 		this.meshes.clear();
 	}
 
-	public void render(final Map<?, ?> map) {
+	public void render(final Map<?, ?> map, net.minecraft.client.util.math.MatrixStack matrices, net.minecraft.client.render.VertexConsumerProvider vertexConsumers, int light) {
 		for (final AnimationMesh AnimationMesh : this.meshes) {
-			AnimationMesh.render(this.mc, (map == null) ? null : ((AnimationMeshConfig) map.get(AnimationMesh.name)));
+			AnimationMesh.render(this.mc, (map == null) ? null : ((AnimationMeshConfig) map.get(AnimationMesh.name)), matrices, vertexConsumers, light);
 		}
-		GL15.glBindBuffer(34962, 0);
-		GL15.glBindBuffer(34963, 0);
 	}
 }

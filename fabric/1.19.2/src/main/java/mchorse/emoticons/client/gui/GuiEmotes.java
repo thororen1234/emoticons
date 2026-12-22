@@ -8,6 +8,7 @@ import mchorse.emoticons.api.animation.model.AnimatorEmoticonsController;
 import mchorse.emoticons.capabilities.cosmetic.EmoteController;
 import mchorse.emoticons.capabilities.cosmetic.ICosmetic;
 import mchorse.emoticons.client.EmoteKeys;
+import mchorse.emoticons.common.EmoteAPI;
 import mchorse.emoticons.common.emotes.Emote;
 import mchorse.emoticons.common.emotes.Emotes;
 import net.minecraft.client.MinecraftClient;
@@ -26,7 +27,7 @@ import java.util.List;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 
 public class GuiEmotes extends Screen {
@@ -60,7 +61,7 @@ public class GuiEmotes extends Screen {
 	private int lastMouseX = 0;
 
 	public GuiEmotes() {
-		super(new LiteralText(""));
+		super(Text.literal(""));
 		MinecraftClient mc = MinecraftClient.getInstance();
 		this.keys = ClientProxy.keys;
 
@@ -103,21 +104,24 @@ public class GuiEmotes extends Screen {
 		this.settingButtons.clear();
 		
 
-		this.addDrawableChild(new ClickableWidget(LIST_WIDTH + 5, PLAY_Y, 60, 20, new LiteralText("Play")) {
+		this.addDrawableChild(new ClickableWidget(LIST_WIDTH + 5, PLAY_Y, 60, 20, Text.literal("Play")) {
 			@Override
 			public void onClick(double mouseX, double mouseY) {
 				super.onClick(mouseX, mouseY);
-				handleButtonClick(this);
+				if (selectedIndex >= 0 && selectedIndex < filteredKeys.size()) {
+					EmoteAPI.setEmoteClient(filteredKeys.get(selectedIndex), MinecraftClient.getInstance().player);
+					client.setScreen(null);
+				}
 			}
 
 			@Override
 			public void appendNarrations(net.minecraft.client.gui.screen.narration.NarrationMessageBuilder builder) {}
 		});
-		this.addDrawableChild(new ClickableWidget(LIST_WIDTH + 70, PLAY_Y, 60, 20, new LiteralText("Stop")) {
+		this.addDrawableChild(new ClickableWidget(LIST_WIDTH + 70, PLAY_Y, 60, 20, Text.literal("Stop")) {
 			@Override
 			public void onClick(double mouseX, double mouseY) {
 				super.onClick(mouseX, mouseY);
-				handleButtonClick(this);
+				EmoteAPI.setEmoteClient("", MinecraftClient.getInstance().player);
 			}
 
 			@Override
@@ -137,7 +141,7 @@ public class GuiEmotes extends Screen {
 		for (int i = 0; i < 6; i++) {
 			final int index = i;
 			int setW = setTotal > available ? Math.max(20, available * setWidths[i] / setTotal) : setWidths[i];
-			ClickableWidget setBtn = new ClickableWidget(setX, SETTINGS_Y, setW, BTN_HEIGHT, new LiteralText(settingLabel(i))) {
+			ClickableWidget setBtn = new ClickableWidget(setX, SETTINGS_Y, setW, BTN_HEIGHT, Text.literal(settingLabel(i))) {
 				@Override
 				public void onClick(double mouseX, double mouseY) {
 					super.onClick(mouseX, mouseY);
@@ -159,7 +163,7 @@ public class GuiEmotes extends Screen {
 			String emoteName = this.keys.emotes.get(i);
 			String label = (i + 1) + ": " + formatEmoteName(emoteName);
 			int btnX = LIST_WIDTH + 5 + i * (btnW + 5);
-			ClickableWidget btn = new ClickableWidget(btnX, btnY, btnW, BTN_HEIGHT, new LiteralText(label)) {
+			ClickableWidget btn = new ClickableWidget(btnX, btnY, btnW, BTN_HEIGHT, Text.literal(label)) {
 				@Override
 				public void onClick(double mouseX, double mouseY) {
 					super.onClick(mouseX, mouseY);
@@ -271,7 +275,6 @@ public class GuiEmotes extends Screen {
 		matrices.push();
 		matrices.translate(x,  y,  100.0f);
 		matrices.scale(-scale,  scale,  scale);
-		matrices.multiply(net.minecraft.util.math.Vec3f.POSITIVE_Y.getDegreesQuaternion(180.0f));
 		matrices.multiply(net.minecraft.util.math.Vec3f.POSITIVE_Z.getDegreesQuaternion(180.0f));
 		matrices.multiply(net.minecraft.util.math.Vec3f.POSITIVE_Y.getDegreesQuaternion(previewRotation));
 		DiffuseLighting.enableGuiDepthLighting();
@@ -374,7 +377,7 @@ public class GuiEmotes extends Screen {
 	}
 
 	@Override
-	public boolean isPauseScreen() {
+	public boolean shouldPause() {
 		return false;
 	}
 
@@ -419,7 +422,7 @@ public class GuiEmotes extends Screen {
 
 	private void updateSlotButton(int idx) {
 		if (idx < slotButtons.size()) {
-			slotButtons.get(idx).setMessage(new LiteralText((idx + 1) + ": " + formatEmoteName(this.keys.emotes.get(idx))));
+			slotButtons.get(idx).setMessage(Text.literal((idx + 1) + ": " + formatEmoteName(this.keys.emotes.get(idx))));
 		}
 	}
 
@@ -479,7 +482,7 @@ public class GuiEmotes extends Screen {
 		}
 
 		if (index < settingButtons.size()) {
-			settingButtons.get(index).setMessage(new LiteralText(settingLabel(index)));
+			settingButtons.get(index).setMessage(Text.literal(settingLabel(index)));
 		}
 	}
 

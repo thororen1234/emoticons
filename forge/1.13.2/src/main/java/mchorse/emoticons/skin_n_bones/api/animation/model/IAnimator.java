@@ -6,6 +6,8 @@ import net.minecraft.entity.EntityLivingBase;
 public interface IAnimator {
 	public void refresh();
 
+	public boolean isRagdoll();
+
 	public void setEmote(ActionPlayback var1);
 
 	public void update(EntityLivingBase var1);
