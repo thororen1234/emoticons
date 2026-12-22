@@ -66,6 +66,8 @@ def sources = tasks.register('retroSources', Sync) {
         if (line.contains('this.weights.removeIf')) return '        for (int i = weights.size() - 1; i >= 0; i--) if (weights.get(i).index < 0.05) weights.remove(i);'
         if (line.contains('return cache.computeIfAbsent')) return '        if (!cache.containsKey(key)) cache.put(key, new EmoteController()); return cache.get(key);'
         line = line.replace('@VERSION@', project.version.toString())
+            .replace('EmoteKeyboardHandler.play((Emote) Emotes.EMOTES.get(""), this.mc.thePlayer);', 'EmoteKeyboardHandler.play(null, this.mc.thePlayer);')
+            .replace('if (emote == null || !player.onGround || Math.abs(player.motionX + player.motionZ) >= 0.05D)', 'if (emote != null && (!player.onGround || Math.abs(player.motionX + player.motionZ) >= 0.05D))')
             .replace('jsonDeserializationContext.deserialize(element, ActionConfig.class)', 'jsonDeserializationContext.<ActionConfig>deserialize(element, ActionConfig.class)')
             .replace('jsonDeserializationContext.deserialize(entry.getValue(), AnimationMeshConfig.class)', 'jsonDeserializationContext.<AnimationMeshConfig>deserialize(entry.getValue(), AnimationMeshConfig.class)')
             .replace('Animator::new', 'new IAnimatorFactory() { public IAnimator createAnimator(AnimatorController controller) { return new Animator(controller); } }')
@@ -149,7 +151,7 @@ sources.configure {
                                 .replace('tickEnd(EnumSet<TickType> type, Object... data)', 'tickEnd()')
                                 .replaceAll(/return mc.isSingleplayer\(\).*;/, 'return mc.isGamePaused;')
                                 .replace('Entity player = mc.theWorld.getEntityByID(id);', 'Entity player = null; for (Object entity : mc.theWorld.playerEntities) if (((Entity) entity).entityId == id) player = (Entity) entity;')
-                                .replaceAll(/cpw.mods.fml.common.network.PacketDispatcher.sendPacketToServer.*;/, 'mchorse.emoticons.Emoticons.send(emote.getKey());')
+                                .replaceAll(/cpw.mods.fml.common.network.PacketDispatcher.sendPacketToServer.*;/, 'mchorse.emoticons.Emoticons.send(emote == null ? "stop" : emote.getKey());')
                                 .replace('public class ClientProxy {', 'public class ClientProxy { public static Minecraft minecraft;')
                                 .replace('net.minecraft.client.Minecraft.getMinecraft()', 'mchorse.emoticons.ClientProxy.minecraft')
                                 .replace('Minecraft.getMinecraft()', 'mchorse.emoticons.ClientProxy.minecraft')

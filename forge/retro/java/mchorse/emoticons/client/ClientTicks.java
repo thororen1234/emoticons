@@ -35,7 +35,7 @@ public class ClientTicks implements ITickHandler {
         if (mc.theWorld == null || !key.matches("[a-z0-9_]+(:[a-z0-9_]+)?")) return;
         Entity player = mc.theWorld.getEntityByID(id);
         Emote emote = Emotes.get(key);
-        if (player instanceof AbstractClientPlayer && emote != null) {
+        if (player instanceof AbstractClientPlayer && (emote != null || key.equals("stop"))) {
             EmoteController.get((AbstractClientPlayer) player).setEmote(emote, (AbstractClientPlayer) player);
         }
     }

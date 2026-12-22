@@ -64,11 +64,11 @@ public class EmoteKeyboardHandler {
     }
 
     public static void play(Emote emote, EntityPlayerSP player) {
-        if (emote == null || !player.onGround || Math.abs(player.motionX + player.motionZ) >= 0.05D) {
+        if (emote != null && (!player.onGround || Math.abs(player.motionX + player.motionZ) >= 0.05D)) {
             return;
         }
 
-        cpw.mods.fml.common.network.PacketDispatcher.sendPacketToServer(new net.minecraft.network.packet.Packet250CustomPayload("emoticons", emote.getKey().getBytes(java.nio.charset.StandardCharsets.US_ASCII)));
+        cpw.mods.fml.common.network.PacketDispatcher.sendPacketToServer(new net.minecraft.network.packet.Packet250CustomPayload("emoticons", (emote == null ? "stop" : emote.getKey()).getBytes(java.nio.charset.StandardCharsets.US_ASCII)));
         EmoteController.get(player).setEmote(emote, player);
     }
 }
