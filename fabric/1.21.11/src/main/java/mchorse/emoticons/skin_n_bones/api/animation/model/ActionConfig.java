@@ -33,25 +33,25 @@ public class ActionConfig {
 		if (base instanceof NbtCompound) {
 			NbtCompound compound = (NbtCompound) base;
 			if (compound.contains("Name")) {
-				this.name = compound.getString("Name");
+				this.name = compound.getString("Name").orElse("");
 			}
 			if (compound.contains("Clamp")) {
-				this.clamp = compound.getBoolean("Clamp");
+				this.clamp = compound.getBoolean("Clamp").orElse(false);
 			}
 			if (compound.contains("Reset")) {
-				this.reset = compound.getBoolean("Reset");
+				this.reset = compound.getBoolean("Reset").orElse(false);
 			}
 			if (compound.contains("Speed")) {
-				this.speed = compound.getFloat("Speed");
+				this.speed = compound.getFloat("Speed").orElse(0F);
 			}
 			if (compound.contains("Fade")) {
-				this.fade = compound.getInt("Fade");
+				this.fade = compound.getInt("Fade").orElse(0);
 			}
 			if (compound.contains("Tick")) {
-				this.tick = compound.getInt("Tick");
+				this.tick = compound.getInt("Tick").orElse(0);
 			}
 		} else if (base instanceof NbtString) {
-			this.name = ((NbtString) base).asString();
+			this.name = ((NbtString) base).value();
 		}
 	}
 

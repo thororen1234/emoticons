@@ -6,6 +6,7 @@ import mchorse.emoticons.api.animation.model.AnimatorEmoticonsController;
 import mchorse.emoticons.skin_n_bones.api.bobj.BOBJArmature;
 import mchorse.emoticons.skin_n_bones.api.bobj.BOBJBone;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.particle.TintedParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 
 public class StarPowerEmote extends Emote {
@@ -22,7 +23,7 @@ public class StarPowerEmote extends Emote {
 			Vector4f result = animator.calcPosition(entity, hand, 0, 0.15F, 0, partial);
 
 			for (int i = 0, c = 15; i < c; i++) {
-				entity.getWorld().addParticle(ParticleTypes.END_ROD, result.x, result.y, result.z,
+				entity.getEntityWorld().addParticleClient(ParticleTypes.END_ROD, result.x, result.y, result.z,
 						this.rand.nextGaussian() * 0.05, -this.rand.nextDouble() * 0.05,
 						this.rand.nextGaussian() * 0.05);
 			}
@@ -56,8 +57,8 @@ public class StarPowerEmote extends Emote {
 			}
 
 			for (int i = 0, c = 7; i < c; i++) {
-				entity.getWorld().addParticle(ParticleTypes.HAPPY_VILLAGER, result.x + this.rand.nextDouble() * 0.05 - 0.025,
-						result.y - 0.1, result.z + this.rand.nextDouble() * 0.05 - 0.025, r, g, b);
+				entity.getEntityWorld().addParticleClient(TintedParticleEffect.create(ParticleTypes.ENTITY_EFFECT, r, g, b), result.x + this.rand.nextDouble() * 0.05 - 0.025,
+						result.y - 0.1, result.z + this.rand.nextDouble() * 0.05 - 0.025, 0, 0, 0);
 			}
 		}
 	}

@@ -2,7 +2,7 @@ package mchorse.emoticons.capabilities.cosmetic;
 
 import mchorse.emoticons.common.emotes.Emote;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.util.math.MatrixStack;
 
 public interface ICosmetic {
@@ -16,6 +16,6 @@ public interface ICosmetic {
 
 	public void update(LivingEntity var1);
 
-	public boolean render(LivingEntity entity, MatrixStack matrices, VertexConsumerProvider vertexConsumers,
+	public boolean render(LivingEntity entity, MatrixStack matrices, OrderedRenderCommandQueue queue,
 			int light, float yaw, float tickDelta);
 }

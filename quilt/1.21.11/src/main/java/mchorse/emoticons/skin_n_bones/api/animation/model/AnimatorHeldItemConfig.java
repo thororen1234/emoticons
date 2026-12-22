@@ -59,31 +59,31 @@ public class AnimatorHeldItemConfig {
 
 	public void fromNBT(NbtCompound compound) {
 		if (compound.contains("X")) {
-			this.x = compound.getFloat("X");
+			this.x = compound.getFloat("X").orElse(0F);
 		}
 		if (compound.contains("Y")) {
-			this.y = compound.getFloat("Y");
+			this.y = compound.getFloat("Y").orElse(0F);
 		}
 		if (compound.contains("Z")) {
-			this.z = compound.getFloat("Z");
+			this.z = compound.getFloat("Z").orElse(0F);
 		}
 		if (compound.contains("SX")) {
-			this.scaleX = compound.getFloat("SX");
+			this.scaleX = compound.getFloat("SX").orElse(0F);
 		}
 		if (compound.contains("SY")) {
-			this.scaleY = compound.getFloat("SY");
+			this.scaleY = compound.getFloat("SY").orElse(0F);
 		}
 		if (compound.contains("SZ")) {
-			this.scaleZ = compound.getFloat("SZ");
+			this.scaleZ = compound.getFloat("SZ").orElse(0F);
 		}
 		if (compound.contains("RX")) {
-			this.rotateX = compound.getFloat("RX");
+			this.rotateX = compound.getFloat("RX").orElse(0F);
 		}
 		if (compound.contains("RY")) {
-			this.rotateY = compound.getFloat("RY");
+			this.rotateY = compound.getFloat("RY").orElse(0F);
 		}
 		if (compound.contains("RZ")) {
-			this.rotateZ = compound.getFloat("RZ");
+			this.rotateZ = compound.getFloat("RZ").orElse(0F);
 		}
 	}
 

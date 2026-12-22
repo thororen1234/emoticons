@@ -59,19 +59,19 @@ public class AnimatorConfig {
 
 	public void fromNBT(final NbtCompound NbtCompound) {
 		if (NbtCompound.contains("Name")) {
-			this.name = NbtCompound.getString("Name");
+			this.name = NbtCompound.getString("Name").orElse("");
 		}
 		if (NbtCompound.contains("Scale")) {
-			this.scale = NbtCompound.getFloat("Scale");
+			this.scale = NbtCompound.getFloat("Scale").orElse(0F);
 		}
 		if (NbtCompound.contains("ScaleGUI")) {
-			this.scaleGui = NbtCompound.getFloat("ScaleGUI");
+			this.scaleGui = NbtCompound.getFloat("ScaleGUI").orElse(0F);
 		}
 		if (NbtCompound.contains("ScaleItems")) {
-			this.scaleItems = NbtCompound.getFloat("ScaleItems");
+			this.scaleItems = NbtCompound.getFloat("ScaleItems").orElse(0F);
 		}
 		if (NbtCompound.contains("RenderHeldItems")) {
-			this.renderHeldItems = NbtCompound.getBoolean("RenderHeldItems");
+			this.renderHeldItems = NbtCompound.getBoolean("RenderHeldItems").orElse(false);
 		}
 		if (NbtCompound.contains("LeftHands")) {
 			this.readHandsFromNBT(this.leftHands, NbtCompound.get("LeftHands"));
@@ -80,13 +80,13 @@ public class AnimatorConfig {
 			this.readHandsFromNBT(this.rightHands, NbtCompound.get("RightHands"));
 		}
 		if (NbtCompound.contains("Head")) {
-			this.head = NbtCompound.getString("Head");
+			this.head = NbtCompound.getString("Head").orElse("");
 		}
 		if (NbtCompound.contains("Actions")) {
-			this.actions.fromNBT(NbtCompound.getCompound("Actions"));
+			this.actions.fromNBT(NbtCompound.getCompoundOrEmpty("Actions"));
 		}
 		if (NbtCompound.contains("Meshes")) {
-			final NbtCompound meshesCompound = NbtCompound.getCompound("Meshes");
+			final NbtCompound meshesCompound = NbtCompound.getCompoundOrEmpty("Meshes");
 			for (final String s : meshesCompound.getKeys()) {
 				final NbtElement mesh = meshesCompound.get(s);
 				AnimationMeshConfig AnimationMeshConfig = this.meshes.get(s);
@@ -145,7 +145,7 @@ public class AnimatorConfig {
 		if (base instanceof NbtList) {
 			final NbtList listCompound = (NbtList) base;
 			for (int i = 0; i < listCompound.size(); ++i) {
-				final String key = listCompound.getString(i);
+				final String key = listCompound.getString(i).orElse("");
 				map.put(key, new AnimatorHeldItemConfig(key));
 			}
 		} else if (base instanceof NbtCompound) {
@@ -155,7 +155,7 @@ public class AnimatorConfig {
 				if (config == null) {
 					map.put(s, config = new AnimatorHeldItemConfig(s));
 				}
-				config.fromNBT(NbtCompound.getCompound(s));
+				config.fromNBT(NbtCompound.getCompoundOrEmpty(s));
 			}
 		}
 	}

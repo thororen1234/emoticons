@@ -8,26 +8,24 @@ import mchorse.emoticons.api.animation.model.AnimatorEmoticonsController;
 import mchorse.emoticons.capabilities.cosmetic.EmoteController;
 import mchorse.emoticons.capabilities.cosmetic.ICosmetic;
 import mchorse.emoticons.client.EmoteKeys;
+import mchorse.emoticons.common.EmoteAPI;
 import mchorse.emoticons.common.emotes.Emote;
 import mchorse.emoticons.common.emotes.Emotes;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.DiffuseLighting;
-import net.minecraft.client.gui.DrawableHelper;
+import net.minecraft.client.gui.DrawContext;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.gui.screen.Screen;
-import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.RotationAxis;
 
 public class GuiEmotes extends Screen {
 
@@ -36,7 +34,8 @@ public class GuiEmotes extends Screen {
 	private static final int BTN_HEIGHT = 20;
 
 	private EmoteKeys keys;
-	private AnimatorEmoticonsController controller;
+	public AnimatorEmoticonsController controller;
+	public final net.minecraft.client.render.entity.state.PlayerEntityRenderState preview = new net.minecraft.client.render.entity.state.PlayerEntityRenderState();
 
 	private List<String> allEmoteKeys = new ArrayList<>();
 	private List<String> filteredKeys = new ArrayList<>();
@@ -60,7 +59,7 @@ public class GuiEmotes extends Screen {
 	private int lastMouseX = 0;
 
 	public GuiEmotes() {
-		super(new LiteralText(""));
+		super(Text.literal(""));
 		MinecraftClient mc = MinecraftClient.getInstance();
 		this.keys = ClientProxy.keys;
 
@@ -83,7 +82,7 @@ public class GuiEmotes extends Screen {
 			// Apply actual player skin to preview
 			if (player instanceof AbstractClientPlayerEntity) {
 				Identifier skinTex =
-						((AbstractClientPlayerEntity) player).getSkinTexture();
+						((AbstractClientPlayerEntity) player).getSkin().body().texturePath();
 				if (this.controller.userConfig != null && this.controller.userConfig.meshes.containsKey("body")) {
 					this.controller.userConfig.meshes.get("body").texture = skinTex;
 				}
@@ -103,26 +102,14 @@ public class GuiEmotes extends Screen {
 		this.settingButtons.clear();
 		
 
-		this.addDrawableChild(new ClickableWidget(LIST_WIDTH + 5, PLAY_Y, 60, 20, new LiteralText("Play")) {
-			@Override
-			public void onClick(double mouseX, double mouseY) {
-				super.onClick(mouseX, mouseY);
-				handleButtonClick(this);
+		this.addDrawableChild(ButtonWidget.builder(Text.literal("Play"), button -> {
+			if (selectedIndex >= 0 && selectedIndex < filteredKeys.size()) {
+				EmoteAPI.setEmoteClient(filteredKeys.get(selectedIndex), MinecraftClient.getInstance().player);
+				client.setScreen(null);
 			}
-
-			@Override
-			public void appendNarrations(net.minecraft.client.gui.screen.narration.NarrationMessageBuilder builder) {}
-		});
-		this.addDrawableChild(new ClickableWidget(LIST_WIDTH + 70, PLAY_Y, 60, 20, new LiteralText("Stop")) {
-			@Override
-			public void onClick(double mouseX, double mouseY) {
-				super.onClick(mouseX, mouseY);
-				handleButtonClick(this);
-			}
-
-			@Override
-			public void appendNarrations(net.minecraft.client.gui.screen.narration.NarrationMessageBuilder builder) {}
-		});
+		}).dimensions(LIST_WIDTH + 5, PLAY_Y, 60, 20).build());
+		this.addDrawableChild(ButtonWidget.builder(Text.literal("Stop"), button -> EmoteAPI.setEmoteClient("", MinecraftClient.getInstance().player))
+				.dimensions(LIST_WIDTH + 70, PLAY_Y, 60, 20).build());
 
 		int setX = LIST_WIDTH + 5;
 		int available = this.width - LIST_WIDTH - 10 - 5 * 5;
@@ -137,15 +124,8 @@ public class GuiEmotes extends Screen {
 		for (int i = 0; i < 6; i++) {
 			final int index = i;
 			int setW = setTotal > available ? Math.max(20, available * setWidths[i] / setTotal) : setWidths[i];
-			ClickableWidget setBtn = new ClickableWidget(setX, SETTINGS_Y, setW, BTN_HEIGHT, new LiteralText(settingLabel(i))) {
-				@Override
-				public void onClick(double mouseX, double mouseY) {
-					super.onClick(mouseX, mouseY);
-					toggleSetting(index);
-				}
-				@Override
-				public void appendNarrations(net.minecraft.client.gui.screen.narration.NarrationMessageBuilder builder) {}
-			};
+			ClickableWidget setBtn = ButtonWidget.builder(Text.literal(settingLabel(i)), button -> toggleSetting(index))
+					.dimensions(setX, SETTINGS_Y, setW, BTN_HEIGHT).build();
 
 			this.settingButtons.add(setBtn);
 			this.addDrawableChild(setBtn);
@@ -159,15 +139,8 @@ public class GuiEmotes extends Screen {
 			String emoteName = this.keys.emotes.get(i);
 			String label = (i + 1) + ": " + formatEmoteName(emoteName);
 			int btnX = LIST_WIDTH + 5 + i * (btnW + 5);
-			ClickableWidget btn = new ClickableWidget(btnX, btnY, btnW, BTN_HEIGHT, new LiteralText(label)) {
-				@Override
-				public void onClick(double mouseX, double mouseY) {
-					super.onClick(mouseX, mouseY);
-					handleButtonClick(this);
-				}
-				@Override
-				public void appendNarrations(net.minecraft.client.gui.screen.narration.NarrationMessageBuilder builder) {}
-			};
+			ClickableWidget btn = ButtonWidget.builder(Text.literal(label), this::handleButtonClick)
+					.dimensions(btnX, btnY, btnW, BTN_HEIGHT).build();
 			this.slotButtons.add(btn);
 			this.addDrawableChild(btn);
 		}
@@ -189,8 +162,8 @@ public class GuiEmotes extends Screen {
 	}
 
 	@Override
-	public void render(MatrixStack matrices, int mouseX, int mouseY, float partialTicks) {
-		this.renderBackground(matrices);
+	public void render(DrawContext context, int mouseX, int mouseY, float partialTicks) {
+		super.renderBackground(context, mouseX, mouseY, partialTicks);
 
 		MinecraftClient mc = MinecraftClient.getInstance();
 		int listH = this.height - BOTTOM_HEIGHT - 32;
@@ -199,12 +172,12 @@ public class GuiEmotes extends Screen {
 		int startY = 32;
 
 		// Left panel
-		DrawableHelper.fill(matrices, 0, 0, LIST_WIDTH, this.height, 0xCC000000);
-		this.textRenderer.drawWithShadow(matrices, "Search:", 5, 5, 0xAAAAAA);
-		DrawableHelper.fill(matrices, 5, 15, LIST_WIDTH - 5, 29, 0xFF555555);
-		DrawableHelper.fill(matrices, 6, 16, LIST_WIDTH - 6, 28, 0xFF222222);
+		context.fill(0, 0, LIST_WIDTH, this.height, 0xCC000000);
+		context.drawTextWithShadow(this.textRenderer, "Search:", 5, 5, 0xFFAAAAAA);
+		context.fill(5, 15, LIST_WIDTH - 5, 29, 0xFF555555);
+		context.fill(6, 16, LIST_WIDTH - 6, 28, 0xFF222222);
 		String displaySearch = searchText + (searchFocused ? "_" : "");
-		this.textRenderer.drawWithShadow(matrices, displaySearch, 8, 18, 0xFFFFFF);
+		context.drawTextWithShadow(this.textRenderer, displaySearch, 8, 18, 0xFFFFFFFF);
 
 		for (int i = 0; i < visibleRows; i++) {
 			int idx = i + scrollOffset;
@@ -213,19 +186,19 @@ public class GuiEmotes extends Screen {
 			boolean isSelected = (idx == selectedIndex);
 			boolean isHovered = mouseX < LIST_WIDTH && mouseY >= startY + i * rowH && mouseY < startY + (i + 1) * rowH;
 			int bg = isSelected ? 0xFF4444AA : (isHovered ? 0xFF333355 : 0x00000000);
-			if (bg != 0) DrawableHelper.fill(matrices, 0, startY + i * rowH, LIST_WIDTH, startY + (i + 1) * rowH, bg);
-			this.textRenderer.drawWithShadow(matrices, formatEmoteName(key), 5, startY + i * rowH + 2, isSelected ? 0xFFFFFF : 0xCCCCCC);
+			if (bg != 0) context.fill(0, startY + i * rowH, LIST_WIDTH, startY + (i + 1) * rowH, bg);
+			context.drawTextWithShadow(this.textRenderer, formatEmoteName(key), 5, startY + i * rowH + 2, isSelected ? 0xFFFFFFFF : 0xFFCCCCCC);
 		}
 
 		if (filteredKeys.size() > visibleRows) {
 			int scrollH = Math.max(10, (int) ((float) visibleRows / filteredKeys.size() * listH));
 			int scrollY = startY + (int) ((float) scrollOffset / Math.max(1, filteredKeys.size() - visibleRows) * (listH - scrollH));
-			DrawableHelper.fill(matrices, LIST_WIDTH - 4, scrollY, LIST_WIDTH - 1, scrollY + scrollH, 0xFF888888);
+			context.fill(LIST_WIDTH - 4, scrollY, LIST_WIDTH - 1, scrollY + scrollH, 0xFF888888);
 		}
 
 		// Bottom bar
-		this.fillGradient(matrices, LIST_WIDTH, this.height - BOTTOM_HEIGHT - 20, this.width, this.height - BOTTOM_HEIGHT, 0x00000000, 0x88000000);
-		DrawableHelper.fill(matrices, LIST_WIDTH, this.height - BOTTOM_HEIGHT, this.width, this.height, 0x99000000);
+		context.fillGradient(LIST_WIDTH, this.height - BOTTOM_HEIGHT - 20, this.width, this.height - BOTTOM_HEIGHT, 0x00000000, 0x88000000);
+		context.fill(LIST_WIDTH, this.height - BOTTOM_HEIGHT, this.width, this.height, 0x99000000);
 
 		// Model preview
 		if (this.controller != null && this.controller.animation != null) {
@@ -237,7 +210,10 @@ public class GuiEmotes extends Screen {
 				lastMouseX = mouseX;
 			}
 
-			drawModel(mc, previewX, previewY, 50, partialTicks);
+			preview.entityType = net.minecraft.entity.EntityType.PLAYER;
+			preview.skinTextures = mc.player.getSkin();
+			context.addEntity(preview, 50, new org.joml.Vector3f(), RotationAxis.POSITIVE_Z.rotationDegrees(180)
+					.rotateY((float) Math.toRadians(180 - previewRotation)), null, previewX - 70, previewY - 120, previewX + 70, previewY + 120);
 		}
 
 		// Emote name overlay
@@ -245,49 +221,34 @@ public class GuiEmotes extends Screen {
 			String name = formatEmoteName(filteredKeys.get(selectedIndex));
 			int cx = LIST_WIDTH + (this.width - LIST_WIDTH) / 2;
 			int nameW = this.textRenderer.getWidth(name);
-			matrices.push();
-			matrices.translate(cx - nameW,  this.height - BOTTOM_HEIGHT - 32,  0);
-			matrices.scale(2.0f,  2.0f,  2.0f);
-			this.textRenderer.drawWithShadow(matrices, name, 0, 0, 0xFFFFFF);
-			matrices.pop();
+			var matrices = context.getMatrices();
+			matrices.pushMatrix();
+			matrices.translate(cx - nameW,  this.height - BOTTOM_HEIGHT - 32);
+			matrices.scale(2.0f, 2.0f);
+			context.drawTextWithShadow(this.textRenderer, name, 0, 0, 0xFFFFFFFF);
+			matrices.popMatrix();
 		}
 
 		// Title bar
-		this.fillGradient(matrices, LIST_WIDTH, 0, this.width, 32, 0x88000000, 0x00000000);
+		context.fillGradient(LIST_WIDTH, 0, this.width, 32, 0x88000000, 0x00000000);
 		String title = "Emotes ";
 		String subtitle = "(" + Emotes.EMOTES.size() + " total)";
-		this.textRenderer.drawWithShadow(matrices, title, LIST_WIDTH + 5, 10, 0xFFFFFF);
-		this.textRenderer.drawWithShadow(matrices, subtitle, LIST_WIDTH + 5 + this.textRenderer.getWidth(title), 10, 0xAAAAAA);
+		context.drawTextWithShadow(this.textRenderer, title, LIST_WIDTH + 5, 10, 0xFFFFFFFF);
+		context.drawTextWithShadow(this.textRenderer, subtitle, LIST_WIDTH + 5 + this.textRenderer.getWidth(title), 10, 0xFFAAAAAA);
 
 		// Slot label
-		this.textRenderer.drawWithShadow(matrices, "Editing slot: " + (slotIndex + 1), LIST_WIDTH + 5, this.height - BOTTOM_HEIGHT + 5, 0xAAAAAA);
+		context.drawTextWithShadow(this.textRenderer, "Editing slot: " + (slotIndex + 1), LIST_WIDTH + 5, this.height - BOTTOM_HEIGHT + 5, 0xFFAAAAAA);
 
-		super.render(matrices, mouseX, mouseY, partialTicks);
-	}
-
-	private void drawModel(MinecraftClient mc, int x, int y, int scale, float partialTicks) {
-		MatrixStack matrices = new MatrixStack();
-		RenderSystem.enableDepthTest();
-		matrices.push();
-		matrices.translate(x,  y,  100.0f);
-		matrices.scale(-scale,  scale,  scale);
-		matrices.multiply(net.minecraft.util.math.Vec3f.POSITIVE_Y.getDegreesQuaternion(180.0f));
-		matrices.multiply(net.minecraft.util.math.Vec3f.POSITIVE_Z.getDegreesQuaternion(180.0f));
-		matrices.multiply(net.minecraft.util.math.Vec3f.POSITIVE_Y.getDegreesQuaternion(previewRotation));
-		DiffuseLighting.enableGuiDepthLighting();
-						com.mojang.blaze3d.systems.RenderSystem.disableCull();
-		VertexConsumerProvider.Immediate vertexConsumers = mc.getBufferBuilders().getEntityVertexConsumers();
-		this.controller.renderOnScreen(mc.player, matrices, vertexConsumers, 0xF000F0,
-				0, 0, 1.0f, partialTicks);
-		vertexConsumers.draw();
-				matrices.pop();
-		DiffuseLighting.disableGuiDepthLighting();
-		RenderSystem.disableDepthTest();
+		super.render(context, mouseX, mouseY, partialTicks);
 	}
 
 	@Override
-	public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
-		if (super.mouseScrolled(mouseX, mouseY, amount)) {
+	public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
+	}
+
+	@Override
+	public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double amount) {
+		if (super.mouseScrolled(mouseX, mouseY, horizontalAmount, amount)) {
 			return true;
 		}
 		if (mouseX >= 5 && mouseX < LIST_WIDTH - 5 && mouseY >= 15 && mouseY < 29) {
@@ -302,12 +263,14 @@ public class GuiEmotes extends Screen {
 			scrollOffset = Math.max(0, Math.min(Math.max(0, filteredKeys.size() - visibleRows), scrollOffset + delta));
 			return true;
 		}
-		return super.mouseScrolled(mouseX, mouseY, amount);
+		return super.mouseScrolled(mouseX, mouseY, horizontalAmount, amount);
 	}
 
 	@Override
-	public boolean mouseClicked(double mouseX, double mouseY, int button) {
-		if (super.mouseClicked(mouseX, mouseY, button)) {
+	public boolean mouseClicked(net.minecraft.client.gui.Click click, boolean doubled) {
+		double mouseX = click.x(), mouseY = click.y();
+		int button = click.button();
+		if (super.mouseClicked(click, doubled)) {
 			return true;
 		}
 		if (mouseX >= 5 && mouseX < LIST_WIDTH - 5 && mouseY >= 15 && mouseY < 29) {
@@ -336,29 +299,32 @@ public class GuiEmotes extends Screen {
 				return true;
 			}
 		}
-		return super.mouseClicked(mouseX, mouseY, button);
+		return super.mouseClicked(click, doubled);
 	}
 
 	@Override
-	public boolean mouseReleased(double mouseX, double mouseY, int button) {
+	public boolean mouseReleased(net.minecraft.client.gui.Click click) {
+		int button = click.button();
 		if (button == 0) {
 			isDragging = false;
 		}
-		return super.mouseReleased(mouseX, mouseY, button);
+		return super.mouseReleased(click);
 	}
 
 @Override
-	public boolean charTyped(char chr, int modifiers) {
+	public boolean charTyped(net.minecraft.client.input.CharInput input) {
+		int chr = input.codepoint();
 		if (searchFocused && chr >= 32 && chr < 127) {
-			searchText += chr;
+			searchText += (char) chr;
 			applyFilter();
 			return true;
 		}
-		return super.charTyped(chr, modifiers);
+		return super.charTyped(input);
 	}
 
 	@Override
-	public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+	public boolean keyPressed(net.minecraft.client.input.KeyInput input) {
+		int keyCode = input.key();
 		if (keyCode == 256) { // Escape
 			this.client.setScreen(null);
 			return true;
@@ -370,11 +336,11 @@ public class GuiEmotes extends Screen {
 				return true;
 			}
 		}
-		return super.keyPressed(keyCode, scanCode, modifiers);
+		return super.keyPressed(input);
 	}
 
 	@Override
-	public boolean isPauseScreen() {
+	public boolean shouldPause() {
 		return false;
 	}
 
@@ -419,7 +385,7 @@ public class GuiEmotes extends Screen {
 
 	private void updateSlotButton(int idx) {
 		if (idx < slotButtons.size()) {
-			slotButtons.get(idx).setMessage(new LiteralText((idx + 1) + ": " + formatEmoteName(this.keys.emotes.get(idx))));
+			slotButtons.get(idx).setMessage(Text.literal((idx + 1) + ": " + formatEmoteName(this.keys.emotes.get(idx))));
 		}
 	}
 
@@ -479,7 +445,7 @@ public class GuiEmotes extends Screen {
 		}
 
 		if (index < settingButtons.size()) {
-			settingButtons.get(index).setMessage(new LiteralText(settingLabel(index)));
+			settingButtons.get(index).setMessage(Text.literal(settingLabel(index)));
 		}
 	}
 

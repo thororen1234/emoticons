@@ -30,22 +30,22 @@ public class AnimationMeshConfig {
 			this.texture = RLUtils.create(compound.get("Texture"));
 		}
 		if (compound.contains("Filtering")) {
-			this.filtering = compound.getString("Filtering").equalsIgnoreCase("linear") ? 9729 : 9728;
+			this.filtering = compound.getString("Filtering").orElse("").equalsIgnoreCase("linear") ? 9729 : 9728;
 		}
 		if (compound.contains("Normals")) {
-			this.normals = compound.getBoolean("Normals");
+			this.normals = compound.getBoolean("Normals").orElse(false);
 		}
 		if (compound.contains("Smooth")) {
-			this.smooth = compound.getBoolean("Smooth");
+			this.smooth = compound.getBoolean("Smooth").orElse(false);
 		}
 		if (compound.contains("Visible")) {
-			this.visible = compound.getBoolean("Visible");
+			this.visible = compound.getBoolean("Visible").orElse(false);
 		}
 		if (compound.contains("Lighting")) {
-			this.lighting = compound.getBoolean("Lighting");
+			this.lighting = compound.getBoolean("Lighting").orElse(false);
 		}
 		if (compound.contains("Color")) {
-			this.color = compound.getInt("Color");
+			this.color = compound.getInt("Color").orElse(0);
 		}
 	}
 

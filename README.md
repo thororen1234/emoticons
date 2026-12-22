@@ -23,7 +23,7 @@ Built with [Unimined](https://github.com/unimined/unimined), one Gradle project 
 
 | Version | Forge | Ornithe | Fabric | Quilt | NeoForged |
 | - | :-: | :-: | :-: | :-: | :-: |
-| 1.21.11 | ❌ | ❌ | 🟡 | 🟡 | ❌ |
+| 1.21.11 | ❌ | ❌ | ✅ | 🟡 | ❌ |
 | 1.21.4 | ❌ | ❌ | ✅ | 🟡 | ❌ |
 | 1.21.1 | ❌ | ❌ | ✅ | 🟡 | ❌ |
 | 1.20.6 | ❌ | ❌ | ✅ | 🟡 | ❌ |

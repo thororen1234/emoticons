@@ -32,10 +32,10 @@ public class RLUtils {
 		if (element instanceof NbtList) {
 			final NbtList tagList = (NbtList) element;
 			if (!tagList.isEmpty()) {
-				return create(tagList.getString(0));
+				return create(tagList.getString(0).orElse(""));
 			}
 		} else if (element instanceof NbtString) {
-			return create(((NbtString) element).asString());
+			return create(((NbtString) element).value());
 		}
 		return null;
 	}

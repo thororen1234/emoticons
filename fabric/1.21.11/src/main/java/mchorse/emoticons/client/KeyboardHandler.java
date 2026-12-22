@@ -33,6 +33,7 @@ public class KeyboardHandler {
 
 	public static void init() {
 		String pre = "emoticons.keys.";
+		KeyBinding.Category category = KeyBinding.Category.create(net.minecraft.util.Identifier.of("emoticons", "emotes"));
 
 		// NOTE: KeyBinding takes a raw GLFW key token here (not a legacy LWJGL2
 		// org.lwjgl.input.Keyboard scancode, which used a different numbering scheme).
@@ -46,16 +47,16 @@ public class KeyboardHandler {
 		int KEY_M = GLFW.GLFW_KEY_M;
 		int KEY_NONE = GLFW.GLFW_KEY_UNKNOWN;
 
-		random = new KeyBinding(pre + "random", KEY_O, pre + "category");
-		emote1 = new KeyBinding(pre + "emote1", KEY_NUMPAD1, pre + "category");
-		emote2 = new KeyBinding(pre + "emote2", KEY_NUMPAD2, pre + "category");
-		emote3 = new KeyBinding(pre + "emote3", KEY_NUMPAD3, pre + "category");
-		emote4 = new KeyBinding(pre + "emote4", KEY_NUMPAD4, pre + "category");
-		emote5 = new KeyBinding(pre + "emote5", KEY_NUMPAD5, pre + "category");
-		emote6 = new KeyBinding(pre + "emote6", KEY_NUMPAD6, pre + "category");
-		emotes = new KeyBinding(pre + "emotes", KEY_M, pre + "category");
-		stopEmote = new KeyBinding(pre + "stop_emote", KEY_NONE, pre + "category");
-		reloadEmotes = new KeyBinding(pre + "reload_emotes", KEY_NONE, pre + "category");
+		random = new KeyBinding(pre + "random", KEY_O, category);
+		emote1 = new KeyBinding(pre + "emote1", KEY_NUMPAD1, category);
+		emote2 = new KeyBinding(pre + "emote2", KEY_NUMPAD2, category);
+		emote3 = new KeyBinding(pre + "emote3", KEY_NUMPAD3, category);
+		emote4 = new KeyBinding(pre + "emote4", KEY_NUMPAD4, category);
+		emote5 = new KeyBinding(pre + "emote5", KEY_NUMPAD5, category);
+		emote6 = new KeyBinding(pre + "emote6", KEY_NUMPAD6, category);
+		emotes = new KeyBinding(pre + "emotes", KEY_M, category);
+		stopEmote = new KeyBinding(pre + "stop_emote", KEY_NONE, category);
+		reloadEmotes = new KeyBinding(pre + "reload_emotes", KEY_NONE, category);
 
 		random = KeyBindingHelper.registerKeyBinding(random);
 		emote1 = KeyBindingHelper.registerKeyBinding(emote1);

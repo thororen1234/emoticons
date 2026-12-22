@@ -18,6 +18,7 @@ public class ClientEntrypoint implements ClientModInitializer {
 			if (!initialized) { new ClientProxy().init(); initialized = true; }
 		});
 		KeyboardHandler.init();
+		mchorse.emoticons.client.particles.ModelParticle.init();
 		ClientEmoteNetwork.init();
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> EmoteController.clear());
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {

@@ -11,7 +11,7 @@ import mchorse.emoticons.skin_n_bones.api.bobj.BOBJArmature;
 import mchorse.emoticons.client.EmoteSound;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.Perspective;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -166,7 +166,7 @@ public class EmoteController implements ICosmetic {
 	}
 
 	private String model(LivingEntity entity) {
-		String skin = entity instanceof AbstractClientPlayerEntity ? ((AbstractClientPlayerEntity) entity).getSkinTextures().model().getName() : "default";
+		String skin = entity instanceof AbstractClientPlayerEntity player && player.getSkin().model() == net.minecraft.entity.player.PlayerSkinType.SLIM ? "slim" : "default";
 		String style = ClientConfig.instance.model;
 		if ("3d".equals(style))
 			return skin + "_3d";
@@ -186,15 +186,15 @@ public class EmoteController implements ICosmetic {
 		controller.setEmote(emoteAction);
 	}
 
-	public boolean render(LivingEntity entity, MatrixStack matrices, VertexConsumerProvider vertexConsumers,
+	public boolean render(LivingEntity entity, MatrixStack matrices, OrderedRenderCommandQueue queue,
 			int light, float yaw, float delta) {
 		setupAnimator(entity);
 		if (controller.animation == null || controller.animation.meshes.isEmpty())
 			return false;
 		if (entity instanceof AbstractClientPlayerEntity && controller.userConfig.meshes.containsKey("body")) {
-			controller.userConfig.meshes.get("body").texture = ((AbstractClientPlayerEntity) entity).getSkinTextures().texture();
+			controller.userConfig.meshes.get("body").texture = ((AbstractClientPlayerEntity) entity).getSkin().body().texturePath();
 		}
-		controller.render(entity, matrices, vertexConsumers, light, yaw, delta);
+		controller.render(entity, matrices, queue, light, yaw, delta);
 		// Emit effects at most once per simulation tick, regardless of frame rate or
 		// render passes.
 		if (emote != null && emoteAction != null && effectTick != emoteTimer && !MinecraftClient.getInstance().isPaused()) {
