@@ -47,9 +47,7 @@ unimined.minecraft {
 	}
 }
 
-dependencies {
-	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-}
+apply from: '../standalone.gradle'
 
 processResources {
 	inputs.properties 'version': version, 'minecraft_version': project.minecraft_version

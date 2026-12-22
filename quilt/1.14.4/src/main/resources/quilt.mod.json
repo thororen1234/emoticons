@@ -14,9 +14,6 @@
     },
     "intermediate_mappings": "net.fabricmc:intermediary",
     "entrypoints": {
-      "client": [
-        "mchorse.emoticons.ClientEntrypoint"
-      ],
       "main": [
         "mchorse.emoticons.MainEntrypoint"
       ]

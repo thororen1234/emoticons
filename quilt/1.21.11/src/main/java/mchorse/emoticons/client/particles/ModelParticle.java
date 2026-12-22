@@ -9,7 +9,6 @@ import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.MinecraftClient;
-import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.util.math.MatrixStack;
@@ -22,16 +21,17 @@ import net.minecraft.util.math.Vec3d;
 public abstract class ModelParticle extends Particle {
 	private static final java.util.List<ModelParticle> particles = new java.util.ArrayList<>();
 
-	public static void init() {
-		WorldRenderEvents.AFTER_ENTITIES.register(context -> {
-			MinecraftClient client = MinecraftClient.getInstance();
-			particles.removeIf(particle -> !particle.isAlive() || particle.world != client.world);
-			for (ModelParticle particle : particles) {
-				particle.renderCustom(context.matrices(), context.consumers(), client.gameRenderer.getCamera(),
-						client.getRenderTickCounter().getTickProgress(false));
-			}
-		});
-		net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> particles.clear());
+	public static void clear() {
+		particles.clear();
+	}
+
+	public static void renderAll(MatrixStack matrices) {
+		MinecraftClient client = MinecraftClient.getInstance();
+		particles.removeIf(particle -> !particle.isAlive() || particle.world != client.world);
+		for (ModelParticle particle : particles) {
+			particle.renderCustom(matrices, client.getBufferBuilders().getEntityVertexConsumers(), client.gameRenderer.getCamera(),
+					client.getRenderTickCounter().getTickProgress(false));
+		}
 	}
 
 	@Override

@@ -4,8 +4,16 @@
   "package": "mchorse.emoticons.mixin",
   "compatibilityLevel": "JAVA_8",
   "mixins": [
+    "MinecraftServerMixin",
+    "PlayerManagerMixin",
+    "ServerListenerMixin",
+    "RequestAccessor"
   ],
   "client": [
+    "MinecraftClientMixin",
+    "GameOptionsMixin",
+    "ClientListenerMixin",
+    "PackResourcesMixin",
     "PlayerRendererMixin"
   ],
   "injectors": {

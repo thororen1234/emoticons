@@ -1,0 +1,32 @@
+def mc = project.name
+def oldBuffer = mc in ['1.14.4', '1.15.2']
+def oldOptions = oldBuffer || mc == '1.16.4'
+def oldKeys = oldOptions || mc in ['1.16.5', '1.17.1', '1.18.1']
+def payload = mc in ['1.20.4', '1.20.6', '1.21.1', '1.21.4', '1.21.11']
+def packs = payload || mc in ['1.19.4', '1.20.1']
+
+def hooks = tasks.register('standaloneHooks', Sync) {
+    inputs.file rootProject.file('quilt/standalone.gradle')
+    into layout.buildDirectory.dir('generated/standalone')
+    from('../standalone/common')
+    from(packs ? '../standalone/packs' : '../standalone/legacyPacks')
+    if (payload) {
+        from('../standalone/payload')
+        from(mc == '1.20.4' ? '../standalone/readers' : '../standalone/codecs')
+    } else {
+        from('../standalone/buffers')
+    }
+    filteringCharset = 'UTF-8'
+    filter { String line ->
+        if (oldBuffer) line = line.replace('net.minecraft.network.PacketByteBuf', 'net.minecraft.util.PacketByteBuf')
+        if (oldOptions) line = line.replace('net.minecraft.client.option.', 'net.minecraft.client.options.')
+        if (oldKeys) line = line.replace('allKeys', 'keysAll')
+        if (payload) line = line.replace('ClientConnection connection, ServerPlayerEntity player, CallbackInfo ci', 'ClientConnection connection, ServerPlayerEntity player, net.minecraft.server.network.ConnectedClientData data, CallbackInfo ci')
+        if (mc == '1.21.11') line = line.replace('player.getServer()', 'player.getEntityWorld().getServer()')
+        if (mc == '1.20.4') line = line.replace('@Mixin(ServerPlayNetworkHandler.class)', '@Mixin(net.minecraft.server.network.ServerCommonNetworkHandler.class)').replace('update.id()', 'update.playerId()')
+        line
+    }
+}
+
+sourceSets.main.java.srcDir hooks
+tasks.named('sourcesJar') { dependsOn hooks }

@@ -5,21 +5,20 @@ import mchorse.emoticons.common.emotes.Emote;
 import mchorse.emoticons.common.emotes.Emotes;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.player.PlayerEntity;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import java.util.*;
 import net.minecraft.util.PacketByteBuf;
+import net.minecraft.network.packet.c2s.play.CustomPayloadC2SPacket;
 
 public final class ClientEmoteNetwork {
 	private static final Map<UUID, Pending> STATES = new HashMap<>();
-	public static void init() {
-		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> STATES.clear());
-		ClientPlayNetworking.registerGlobalReceiver(EmoteNetwork.CHANNEL, (client, handler, buffer, responseSender) -> {
-			UUID id = buffer.readUuid();
-			String key = buffer.readString(128);
-			int age = Math.max(0, buffer.readInt());
-			client.execute(() -> {
+	public static void clear() {
+		STATES.clear();
+	}
+
+	public static void receive(UUID id, String key, int elapsed) {
+		MinecraftClient client = MinecraftClient.getInstance();
+		int age = Math.max(0, elapsed);
+		client.execute(() -> {
 			if (key.isEmpty()) {
 				STATES.remove(id);
 				EmoteController state = EmoteController.cache.get(id);
@@ -32,16 +31,16 @@ public final class ClientEmoteNetwork {
 			} else if (Emotes.has(key)) {
 				STATES.put(id, new Pending(key, age));
 			}
-			});
 		});
 	}
+
 	public static void send(String key) {
-		if (ClientPlayNetworking.canSend(EmoteNetwork.CHANNEL)) {
-			PacketByteBuf buffer = PacketByteBufs.create();
-			buffer.writeString(key, 128);
-			ClientPlayNetworking.send(EmoteNetwork.CHANNEL, buffer);
-		}
+		if (MinecraftClient.getInstance().getNetworkHandler() == null) return;
+		PacketByteBuf buffer = new PacketByteBuf(io.netty.buffer.Unpooled.buffer());
+		buffer.writeString(key, 128);
+		MinecraftClient.getInstance().getNetworkHandler().sendPacket(new CustomPayloadC2SPacket(EmoteNetwork.CHANNEL, buffer));
 	}
+
 	public static void tick(MinecraftClient client) {
 		for (Pending state : STATES.values()) state.age++;
 		for (Object object : client.world.getPlayers()) {

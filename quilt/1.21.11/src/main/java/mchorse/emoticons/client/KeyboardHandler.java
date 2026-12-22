@@ -15,8 +15,6 @@ import mchorse.emoticons.common.emotes.Emotes;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.entity.player.PlayerEntity;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import org.lwjgl.glfw.GLFW;
 
 public class KeyboardHandler {
@@ -31,7 +29,7 @@ public class KeyboardHandler {
 	public static KeyBinding stopEmote;
 	public static KeyBinding reloadEmotes;
 
-	public static void init() {
+	public static void init(java.util.function.Consumer<KeyBinding> register) {
 		String pre = "emoticons.keys.";
 		KeyBinding.Category category = KeyBinding.Category.create(net.minecraft.util.Identifier.of("emoticons", "emotes"));
 
@@ -58,25 +56,19 @@ public class KeyboardHandler {
 		stopEmote = new KeyBinding(pre + "stop_emote", KEY_NONE, category);
 		reloadEmotes = new KeyBinding(pre + "reload_emotes", KEY_NONE, category);
 
-		random = KeyBindingHelper.registerKeyBinding(random);
-		emote1 = KeyBindingHelper.registerKeyBinding(emote1);
-		emote2 = KeyBindingHelper.registerKeyBinding(emote2);
-		emote3 = KeyBindingHelper.registerKeyBinding(emote3);
-		emote4 = KeyBindingHelper.registerKeyBinding(emote4);
-		emote5 = KeyBindingHelper.registerKeyBinding(emote5);
-		emote6 = KeyBindingHelper.registerKeyBinding(emote6);
-		emotes = KeyBindingHelper.registerKeyBinding(emotes);
-		stopEmote = KeyBindingHelper.registerKeyBinding(stopEmote);
-		reloadEmotes = KeyBindingHelper.registerKeyBinding(reloadEmotes);
-
-		ClientTickEvents.END_CLIENT_TICK.register(client -> {
-			if (client.player != null && client.currentScreen == null && !client.isPaused()) {
-				onKeyPress(client.player);
-			}
-		});
+		register.accept(random);
+		register.accept(emote1);
+		register.accept(emote2);
+		register.accept(emote3);
+		register.accept(emote4);
+		register.accept(emote5);
+		register.accept(emote6);
+		register.accept(emotes);
+		register.accept(stopEmote);
+		register.accept(reloadEmotes);
 	}
 
-	private static void onKeyPress(PlayerEntity player) {
+	public static void onKeyPress(PlayerEntity player) {
 		ICosmetic cap = EmoteController.get(player);
 
 		if (cap != null) {
