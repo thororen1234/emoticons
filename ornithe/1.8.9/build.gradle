@@ -64,6 +64,8 @@ dependencies {
 	}
 	implementation 'java3d:vecmath:1.5.2'
 	include 'java3d:vecmath:1.5.2'
+	runtimeOnly 'net.sf.jopt-simple:jopt-simple:5.0.3'
+	runtimeOnly 'org.apache.logging.log4j:log4j-core:2.17.0'
 
 	// Vanilla 1.8.9 bundles Gson 2.2.4, which lacks JsonParser.parseReader(Reader)
 	// (added in 2.8.9) that this mod's own source uses. Under Loom this got
