@@ -23,6 +23,8 @@ Use Java 25. Fabric and Quilt require Fabric API. Quilt Loader 0.30.2 uses the F
 
 ### 1.13 - 1.21
 
+Forge 1.16.4 passed on Java 8u312. The loader failed to start on 8u492.
+
 Quilt 1.17.1 through 1.19.4 passed with Loader 0.24.0. With 0.30.1, clients failed to join on 1.17.1 and 1.18.1.
 
 | Version | Forge | Ornithe | Fabric | Quilt | NeoForge |
@@ -32,14 +34,14 @@ Quilt 1.17.1 through 1.19.4 passed with Loader 0.24.0. With 0.30.1, clients fail
 | 1.21.1 | ❌ | ⚫ | ✅ | ✅ | ✅ |
 | 1.20.6 | ❌ | ⚫ | ✅ | ✅ | ❌ |
 | 1.20.4 | ❌ | ⚫ | ✅ | ✅ | ❌ |
-| 1.20.1 | ✅ | ⚫ | ✅ | ✅ | ❌ |
+| 1.20.1 | ✅ | ⚫ | ✅ | ✅ | 🟡 |
 | 1.19.4 | ✅ | ⚫ | ✅ | ✅ | ⚫ |
-| 1.19.2 | ❌ | ⚫ | ✅ | ✅ | ⚫ |
-| 1.18.2 | ❌ | ⚫ | ✅ | ✅ | ⚫ |
-| 1.18.1 | ❌ | ⚫ | ✅ | ✅ | ⚫ |
-| 1.17.1 | ❌ | ⚫ | ✅ | ✅ | ⚫ |
+| 1.19.2 | 🟡 | ⚫ | ✅ | ✅ | ⚫ |
+| 1.18.2 | 🟡 | ⚫ | ✅ | ✅ | ⚫ |
+| 1.18.1 | 🟡 | ⚫ | ✅ | ✅ | ⚫ |
+| 1.17.1 | 🟡 | ⚫ | ✅ | ✅ | ⚫ |
 | 1.16.5 | ✅ | ⚫ | ✅ | ✅ | ⚫ |
-| 1.16.4 | ❌ | ⚫ | ✅ | ✅ | ⚫ |
+| 1.16.4 | ✅ | ⚫ | ✅ | ✅ | ⚫ |
 | 1.15.2 | ✅ | ⚫ | ✅ | ✅ | ⚫ |
 | 1.14.4 | ✅ | ✅ | ✅ | ✅ | ⚫ |
 | 1.13.2 | ✅ | ✅ | ⚫ | ⚫ | ⚫ |
