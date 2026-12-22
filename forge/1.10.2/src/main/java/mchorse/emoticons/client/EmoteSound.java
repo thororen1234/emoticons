@@ -23,8 +23,8 @@ public class EmoteSound extends MovingSound {
     public static EmoteSound play(EntityLivingBase player, Emote emote) {
         if (!ClientConfig.instance.sounds || ClientConfig.instance.volume <= 0.0F) return null;
         Minecraft mc = Minecraft.getMinecraft();
-        
         EmoteSound sound = new EmoteSound(player, emote);
+        if (mc.getSoundHandler().getAccessor(sound.getSoundLocation()) == null) return null;
         mc.getSoundHandler().playSound(sound);
         return sound;
     }
