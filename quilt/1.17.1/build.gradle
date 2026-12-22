@@ -24,6 +24,8 @@ repositories {
 	mavenCentral()
 }
 
+sourceSets.main.java.srcDir '../compat/java'
+
 unimined.minecraft {
 	version project.minecraft_version
 
