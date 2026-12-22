@@ -29,7 +29,7 @@ Quilt 1.17.1 through 1.19.4 passed with Loader 0.24.0. With 0.30.1, clients fail
 
 | Version | Forge | Ornithe | Fabric | Quilt | NeoForge |
 | - | :-: | :-: | :-: | :-: | :-: |
-| 1.21.11 | 🟡 | ⚫ | ✅ | ✅ | 🟡 |
+| 1.21.11 | 🟡 | ⚫ | ✅ | ✅ | ✅ |
 | 1.21.4 | ✅ | ⚫ | ✅ | ✅ | ✅ |
 | 1.21.1 | ✅ | ⚫ | ✅ | ✅ | ✅ |
 | 1.20.6 | ✅ | ⚫ | ✅ | ✅ | ✅ |
