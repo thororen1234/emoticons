@@ -31,6 +31,7 @@ public class GuiEmotes extends GuiScreen {
 
     private EmoteKeys keys;
     private AnimatorEmoticonsController controller;
+    private Emote previewEmote;
 
     private List<String> allEmoteKeys = new ArrayList<String>();
     private List<String> filteredKeys = new ArrayList<String>();
@@ -380,7 +381,10 @@ public class GuiEmotes extends GuiScreen {
             ActionConfig actionConfig = this.controller.config.config.actions
                     .getConfig("emote_" + key);
             if (actionConfig != null) {
+                if (previewEmote != null) previewEmote.stopAnimation(controller);
                 this.controller.setEmote(this.controller.animation.createAction(null, actionConfig, true));
+                previewEmote = Emotes.get(key);
+                if (previewEmote != null) previewEmote.startAnimation(controller);
             }
         } catch (Exception e) {
         }
@@ -434,6 +438,7 @@ public class GuiEmotes extends GuiScreen {
         }
 
         this.controller = new AnimatorEmoticonsController(ec.controller.animationName, ec.controller.userData);
+        previewEmote = null;
         this.controller.fetchAnimation();
 
         if (mc.thePlayer instanceof AbstractClientPlayer)

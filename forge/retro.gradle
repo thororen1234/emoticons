@@ -149,6 +149,7 @@ sources.configure {
                                 .replaceAll(/(?s)    public void tickStart.*/, '}')
                                 .replace(' implements ITickHandler', '')
                                 .replace('tickEnd(EnumSet<TickType> type, Object... data)', 'tickEnd()')
+                                .replace('livingBase.worldObj.isRemote', 'livingBase.worldObj == mchorse.emoticons.ClientProxy.minecraft.theWorld')
                                 .replaceAll(/return mc.isSingleplayer\(\).*;/, 'return mc.isGamePaused;')
                                 .replace('Entity player = mc.theWorld.getEntityByID(id);', 'Entity player = null; for (Object entity : mc.theWorld.playerEntities) if (((Entity) entity).entityId == id) player = (Entity) entity;')
                                 .replaceAll(/cpw.mods.fml.common.network.PacketDispatcher.sendPacketToServer.*;/, 'mchorse.emoticons.Emoticons.send(emote == null ? "stop" : emote.getKey());')
