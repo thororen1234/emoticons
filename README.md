@@ -23,7 +23,7 @@ Use Java 25. Fabric and Quilt require Fabric API. Quilt Loader 0.30.2 uses the F
 
 ### 1.13 - 1.21
 
-Use Java 8 through 1.16.5, Java 16 for 1.17.1, Java 17 for 1.18.1 through 1.20.4 and Java 21 from 1.20.6. [Forge 1.16.4 setup for newer Java 8](forge/1.16.4/README.md)
+Use Java 8 through 1.16.5, Java 16 for 1.17.1, Java 17 for 1.18.1 through 1.20.4 and Java 21 from 1.20.6. [Forge 1.16.4 client and server ZIPs for newer Java 8](forge/1.16.4/README.md)
 
 Fabric and Quilt require Fabric API. Ornithe requires Ornithe Standard Libraries (OSL).
 

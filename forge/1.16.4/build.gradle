@@ -12,3 +12,58 @@ ext.loaderVersion = '35.1.37'
 ext.yarnBuild = 9
 ext.javaVersion = 8
 apply from: rootProject.file('forge/modern/legacy.gradle')
+
+configurations {
+    forgeInstaller
+    launchLibrary
+}
+
+dependencies {
+    forgeInstaller "net.minecraftforge:forge:1.16.4-${loaderVersion}:installer@jar"
+    launchLibrary 'cpw.mods:modlauncher:8.1.3@jar'
+}
+
+def profileId = "1.16.4-forge-${loaderVersion}-ml813"
+def libraryPath = 'cpw/mods/modlauncher/8.1.3/modlauncher-8.1.3.jar'
+def profile = tasks.register('clientProfile') {
+    inputs.files configurations.forgeInstaller, configurations.launchLibrary
+    def output = layout.buildDirectory.file("launcher/${profileId}.json")
+    outputs.file output
+    doLast {
+        def installer = zipTree(configurations.forgeInstaller.singleFile)
+        def json = new groovy.json.JsonSlurper().parse(installer.matching { include 'version.json' }.singleFile)
+        def launcher = configurations.launchLibrary.singleFile
+        if (java.security.MessageDigest.getInstance('SHA-256').digest(launcher.bytes).encodeHex().toString() != '4e0d846f75ffd0dd5042c9b1aa86b8fcc758acd27a004c259d26aebc100ffdf2') {
+            throw new GradleException('Unexpected ModLauncher checksum')
+        }
+        def lib = json.libraries.find { it.name == 'cpw.mods:modlauncher:8.0.9' }
+        json.id = profileId
+        lib.name = 'cpw.mods:modlauncher:8.1.3'
+        lib.downloads.artifact = [path: libraryPath, url: "https://maven.minecraftforge.net/$libraryPath",
+                                  sha1: '6d0bfd78e025a87d43985e30907aa9ecbc51b2d6', size: launcher.length()]
+        output.get().asFile.setText(groovy.json.JsonOutput.toJson(json), 'UTF-8')
+    }
+}
+
+def serverLauncher = tasks.register('serverLauncher', Jar) {
+    archiveFileName = 'server-launch.jar'
+    destinationDirectory = layout.buildDirectory.dir('launcher')
+    manifest.attributes('Main-Class': 'net.minecraftforge.server.ServerMain',
+                        'Class-Path': "libraries/$libraryPath forge-1.16.4-${loaderVersion}.jar")
+}
+
+tasks.register('clientZip', Zip) {
+    archiveClassifier = 'client'
+    from(profile) { into "versions/$profileId" }
+    from(remapJar) { into 'mods' }
+}
+
+tasks.register('serverZip', Zip) {
+    dependsOn profile
+    archiveClassifier = 'server'
+    from(serverLauncher)
+    from(configurations.launchLibrary) { into "libraries/${libraryPath.substring(0, libraryPath.lastIndexOf('/'))}" }
+    from(remapJar) { into 'mods' }
+}
+
+build.dependsOn 'clientZip', 'serverZip'
