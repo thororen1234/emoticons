@@ -12,14 +12,14 @@ The Gradle projects use [Unimined](https://github.com/unimined/unimined) for Min
 
 ### 26
 
-Use Java 25 and Fabric API. Quilt uses the same jar as Fabric.
+Use Java 25 and Fabric API. Quilt Loader 0.30.2 uses the Fabric jar.
 
 | Version | Forge | Ornithe | Fabric | Quilt | NeoForged |
 | - | :-: | :-: | :-: | :-: | :-: |
 | 26.4.1 | ❌ | ❌ | 🟡 | ❌ | ❌ |
 | 26.3 | ❌ | ❌ | 🟡 | 🟡 | ❌ |
 | 26.2 | ❌ | ❌ | 🟡 | 🟡 | ❌ |
-| 26.1.2 | ❌ | ❌ | ✅ | 🟡 | ❌ |
+| 26.1.2 | ❌ | ❌ | ✅ | ✅ | ❌ |
 
 ### 1.13 - 1.21
 
