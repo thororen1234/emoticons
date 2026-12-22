@@ -1,0 +1,7 @@
+plugins {
+    id 'java'
+}
+
+ext.neoVersion = '26.1.2.130'
+ext.fmlVersion = '11.0.15'
+apply from: rootProject.file('forge/modern/26.gradle')

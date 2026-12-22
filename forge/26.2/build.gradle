@@ -1,0 +1,7 @@
+plugins {
+    id 'java'
+}
+
+ext.forgeVersion = '26.2-65.1.10'
+ext.busVersion = '7.0.5'
+apply from: rootProject.file('forge/modern/26.gradle')

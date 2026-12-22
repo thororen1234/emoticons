@@ -6,3 +6,11 @@ task buildAll {
 }
 
 buildAll.dependsOn ':fabric:26.1.2:build', ':fabric:26.2:build', ':fabric:26.3:build', ':fabric:26.4.1:build'
+buildAll.dependsOn ':forge:26.1.2:build'
+buildAll.dependsOn ':neoforge:26.1.2:build'
+buildAll.dependsOn ':forge:26.2:build'
+buildAll.dependsOn ':neoforge:26.2:build'
+buildAll.dependsOn ':forge:26.3:build'
+buildAll.dependsOn ':neoforge:26.3:build'
+buildAll.dependsOn ':forge:26.4.1:build'
+buildAll.dependsOn ':neoforge:26.4.1:build'
