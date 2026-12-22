@@ -9,21 +9,23 @@ def neo = project.parent.name == 'neoforge' && !simple
 def fabric = rootProject.file("fabric/$mc/src/main")
 def forge = rootProject.file('forge/modern')
 def keyEvent = early ? 'fml.event.lifecycle.FMLClientSetupEvent' : 'client.event.RegisterKeyMappingsEvent'
-def stop = old ? 'fml.event.server.FMLServerStoppedEvent' : 'event.server.ServerStoppedEvent'
+def stop = old ? 'fml.event.server.FMLServerStoppedEvent' : minor == 17 ? 'fmlserverevents.FMLServerStoppedEvent' : 'event.server.ServerStoppedEvent'
 def tokens = [
+    buildChannel: mc == '1.20.4' ? '' : 'CHANNEL.build();',
     clientDistributor: mc == '1.21.11' ? 'net.neoforged.neoforge.client.network.ClientPacketDistributor' : 'PacketDistributor',
     remote: minor == 15 || mc == '1.16.4' ? 'net.minecraftforge.fml.network.NetworkHooks.getConnectionType(() -> connection) == net.minecraftforge.fml.network.ConnectionType.MODDED' : 'CHANNEL.isRemotePresent(connection)',
-    network: old ? 'fml.network' : 'network',
+    network: old ? 'fml.network' : minor == 17 ? 'fmllegacy.network' : 'network',
     ground: minor == 15 ? 'onGround' : 'isOnGround()',
     player: early ? 'getPlayer' : 'getEntity',
     stopped: stop, stopName: stop.tokenize('.').last(),
     keyEvent: keyEvent, keyType: keyEvent.tokenize('.').last(),
     register: old ? 'net.minecraftforge.fml.client.registry.ClientRegistry::registerKeyBinding' :
-        early ? 'net.minecraftforge.fmlclient.registry.ClientRegistry::registerKeyBinding' : 'event::register',
-    partial: early ? 'getPartialRenderTick' : 'getPartialTick',
-    pose: early ? 'getMatrixStack' : 'getPoseStack',
-    buffers: early ? 'getBuffers' : 'getMultiBufferSource',
-    light: early ? 'getLight' : 'getPackedLight'
+        minor == 17 ? 'net.minecraftforge.fmlclient.registry.ClientRegistry::registerKeyBinding' :
+        minor == 18 ? 'net.minecraftforge.client.ClientRegistry::registerKeyBinding' : 'event::register',
+    partial: minor <= 17 ? 'getPartialRenderTick' : 'getPartialTick',
+    pose: minor <= 17 ? 'getMatrixStack' : 'getPoseStack',
+    buffers: minor <= 17 ? 'getBuffers' : 'getMultiBufferSource',
+    light: minor <= 17 ? 'getLight' : 'getPackedLight'
 ]
 def generated = layout.buildDirectory.dir('generated/emoticons')
 def prepare = tasks.register('prepareEmoticons', Sync) {
@@ -46,7 +48,10 @@ def prepare = tasks.register('prepareEmoticons', Sync) {
         filter(ReplaceTokens, tokens: tokens)
         if (minor == 15 || mc == '1.16.4') filter { it.replace('client.option.KeyBinding', 'client.options.KeyBinding') }
     }
-    if (neo) from(new File(forge, 'neo')) {
+    if (neo) from(new File(forge, mc == '1.20.4' ? 'neo204' : 'neo')) {
+        filter(ReplaceTokens, tokens: tokens)
+    }
+    if (!simple && !neo) from(new File(forge, 'channel')) {
         filter(ReplaceTokens, tokens: tokens)
     }
     if (simple) from(new File(forge, 'simple')) {
@@ -68,6 +73,7 @@ processResources {
     from(new File(fabric, 'resources')) { include 'assets/**' }
     if (!simple) from(new File(fabric, 'resources')) { include 'emoticons.mixins.json' }
     from(rootProject.file(neo ? 'neoforge/26-common/resources' : 'forge/26-common/resources')) {
+        if (neo && mc == '1.20.4') rename 'neoforge.mods.toml', 'mods.toml'
         expand version: project.version, minecraft: mc
     }
     from(new File(forge, 'pack.mcmeta')) {
@@ -84,5 +90,6 @@ if (old) {
     }
     remapJar.inputFile.set(shadowJar.archiveFile)
 } else jar {
+    if (!simple && !neo) manifest.attributes 'MixinConfigs': 'emoticons.mixins.json'
     from({ configurations.bundled.collect { zipTree(it) } }) { include 'javax/vecmath/**' }
 }

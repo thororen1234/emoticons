@@ -21,7 +21,7 @@ unimined.minecraft {
     }
     mappings {
         if (project.parent.name == 'forge' || project.name == '1.20.1') searge()
-        else mojmap()
+        if (project.javaVersion >= 21 || (project.parent.name == 'neoforge' && project.name != '1.20.1')) mojmap()
         intermediary()
         yarn(project.yarnBuild)
         devNamespace 'yarn'
