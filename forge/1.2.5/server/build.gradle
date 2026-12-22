@@ -1,0 +1,23 @@
+plugins {
+    id 'java'
+    id 'xyz.wagyourtail.unimined' version '1.4.1'
+}
+
+group = 'mchorse.emoticons'
+version = '0.1.0'
+base.archivesName = 'emoticons-forge-1.2.5-server'
+java.toolchain.languageVersion = JavaLanguageVersion.of(8)
+
+unimined.minecraft {
+    version '1.2.5'
+    side 'server'
+    mappings { retroMCP() }
+    minecraftForge {
+        loader '3.4.9.171'
+    }
+}
+
+compileJava {
+    sourceCompatibility = '7'
+    targetCompatibility = '7'
+}

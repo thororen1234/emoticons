@@ -31,6 +31,12 @@ pluginManagement {
 
 rootProject.name = 'emoticons'
 
+include 'forge:1.2.5:server'
+include 'forge:1.3.2'
+include 'forge:1.4.7'
+include 'forge:1.5.2'
+include 'forge:1.6.4'
+include 'forge:1.7.2'
 include 'forge:1.7.10'
 include 'forge:1.8.9'
 include 'forge:1.9.4'

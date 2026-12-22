@@ -1,0 +1,7 @@
+plugins {
+    id 'java'
+    id 'xyz.wagyourtail.unimined' version '1.4.1'
+}
+
+ext.loaderVersion = '6.6.2.534'
+apply from: rootProject.file('forge/retro.gradle')

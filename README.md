@@ -46,9 +46,11 @@ Fabric and Quilt require Fabric API. Ornithe requires Ornithe Standard Libraries
 | 1.14.4 | ✅ | ✅ | ✅ | ✅ | ⚫ |
 | 1.13.2 | ✅ | ✅ | ⚫ | ⚫ | ⚫ |
 
-### 1.7 - 1.12
+### 1.2.5 - 1.12
 
-Use Java 8. Ornithe requires Ornithe Standard Libraries (OSL).
+Use Java 8 from 1.7.10. Ornithe requires Ornithe Standard Libraries (OSL).
+
+Forge multiplayer was tested with Java 7u352 on 1.2.5 through 1.5.2 and 1.7.2, and Java 8u312 on 1.6.4. On 1.2.5, use the `emoticons-forge-1.2.5` jar on players' machines and the `emoticons-forge-1.2.5-server` jar on the dedicated server.
 
 | Version | Forge | Ornithe | Fabric | Quilt | NeoForge |
 | - | :-: | :-: | :-: | :-: | :-: |
@@ -58,3 +60,9 @@ Use Java 8. Ornithe requires Ornithe Standard Libraries (OSL).
 | 1.9.4 | ✅ | ✅ | ⚫ | ⚫ | ⚫ |
 | 1.8.9 | ✅ | ✅ | ⚫ | ⚫ | ⚫ |
 | 1.7.10 | ✅ | ✅ | ⚫ | ⚫ | ⚫ |
+| 1.7.2 | ✅ | ❌ | ⚫ | ⚫ | ⚫ |
+| 1.6.4 | ✅ | ❌ | ⚫ | ⚫ | ⚫ |
+| 1.5.2 | ✅ | ❌ | ⚫ | ⚫ | ⚫ |
+| 1.4.7 | ✅ | ❌ | ⚫ | ⚫ | ⚫ |
+| 1.3.2 | ✅ | ❌ | ⚫ | ⚫ | ⚫ |
+| 1.2.5 | ✅ | ❌ | ⚫ | ⚫ | ⚫ |

@@ -1,0 +1,189 @@
+group = 'mchorse.emoticons'
+version = '0.1.0'
+base.archivesName = "emoticons-forge-${project.name}"
+java.toolchain.languageVersion = JavaLanguageVersion.of(8)
+
+repositories {
+    mavenCentral()
+}
+
+unimined.minecraft {
+    version project.name
+    if (project.name.startsWith('1.2.')) {
+        side 'client'
+        mappings { retroMCP() }
+    }
+    if (project.name == '1.7.2') {
+        mappings {
+            searge()
+            mcp("stable", "12-1.7.10")
+        }
+    }
+    minecraftForge {
+        if (project.name == '1.7.2') legacyATFormat = false
+        loader project.loaderVersion
+    }
+}
+
+compileJava {
+    sourceCompatibility = '7'
+    targetCompatibility = '7'
+}
+
+configurations {
+    bundled
+    implementation.extendsFrom bundled
+}
+
+dependencies {
+    if (project.name != '1.7.2') bundled 'javax.vecmath:vecmath:1.5.2'
+    if (!(project.name in ['1.6.4', '1.7.2'])) {
+        bundled 'com.google.code.gson:gson:2.2.4'
+        if (project.name.startsWith('1.2.')) bundled 'com.google.guava:guava:12.0.1'
+        bundled 'org.apache.commons:commons-lang3:3.3.2'
+        bundled 'commons-io:commons-io:2.4'
+    }
+}
+
+jar {
+    from({ configurations.bundled.collect { zipTree(it) } }) { exclude 'META-INF/**' }
+}
+
+def sources = tasks.register('retroSources', Sync) {
+    inputs.file rootProject.file('forge/retro.gradle')
+    into layout.buildDirectory.dir('generated/retro')
+    from('../1.7.10/src/main/java') {
+        if (project.name == '1.7.2') exclude '**/ClientHandlerEmote.java'
+        else exclude '**/network/**', '**/Emoticons.java', '**/EmoteSound.java', '**/AnimationPack.java', '**/EntityModelHandler.java', '**/EmoteKeyboardHandler.java'
+    }
+    if (project.name != '1.7.2') from('../retro/java') {
+        if (project.name == '1.2.5') exclude '**/Emoticons.java'
+    }
+    def legacyTextures = !(project.name in ['1.6.4', '1.7.2'])
+    if (legacyTextures) from('../retro/textures')
+    filteringCharset = 'UTF-8'
+    filter { String line ->
+        if (line.contains('this.weights.removeIf')) return '        for (int i = weights.size() - 1; i >= 0; i--) if (weights.get(i).index < 0.05) weights.remove(i);'
+        if (line.contains('return cache.computeIfAbsent')) return '        if (!cache.containsKey(key)) cache.put(key, new EmoteController()); return cache.get(key);'
+        line = line.replace('@VERSION@', project.version.toString())
+            .replace('jsonDeserializationContext.deserialize(element, ActionConfig.class)', 'jsonDeserializationContext.<ActionConfig>deserialize(element, ActionConfig.class)')
+            .replace('jsonDeserializationContext.deserialize(entry.getValue(), AnimationMeshConfig.class)', 'jsonDeserializationContext.<AnimationMeshConfig>deserialize(entry.getValue(), AnimationMeshConfig.class)')
+            .replace('Animator::new', 'new IAnimatorFactory() { public IAnimator createAnimator(AnimatorController controller) { return new Animator(controller); } }')
+        if (project.name == '1.7.2') {
+            return line.replace('registerMessage(handler,', 'registerMessage(ServerHandlerEmote.class,')
+                .replace('private final Map<EntityPlayerMP', 'private static final Map<EntityPlayerMP')
+                .replace('EmoteController.postUpdate(event.player);', 'mchorse.emoticons.network.client.ClientHandlerEmote.update(event.player); EmoteController.postUpdate(event.player);')
+        }
+        if (legacyTextures) {
+            if (line.contains('MinecraftForge.EVENT_BUS.register(modelHandler)')) return '        cpw.mods.fml.client.registry.RenderingRegistry.registerEntityRenderingHandler(net.minecraft.entity.player.EntityPlayer.class, modelHandler);'
+            if (line.contains('import net.minecraftforge.client.event.RenderPlayerEvent')) return 'import net.minecraft.client.renderer.entity.RenderPlayer;'
+            if (line.contains('public class EntityModelHandler')) return 'public class EntityModelHandler extends RenderPlayer {'
+            if (line.contains('@ForgeSubscribe')) return '    @Override'
+            if (line.contains('public void onRenderPlayer')) return '    public void renderPlayer(EntityPlayer player, double x, double y, double z, float yaw, float partial) {'
+            if (line.contains('event.entityPlayer') || line.contains('event.partialRenderTick - RenderManager')) return null
+            if (line.contains('y -= player.yOffset')) return '                y -= player.yOffset;'
+            if (line.contains('event.setCanceled(true)')) return '                return;'
+            if (line.contains('this.updateCamera')) return null
+            if (project.name != '1.5.2') line = line.replace('buttonList', 'controlList')
+            line = line.replace('event.partialRenderTick', 'partial')
+                .replace('livingBase.moveForward', '(livingBase.motionZ * Math.cos(Math.toRadians(livingBase.rotationYaw)) - livingBase.motionX * Math.sin(Math.toRadians(livingBase.rotationYaw)))')
+            if (line.contains('import net.minecraft.client.resources.') || line.contains('import net.minecraft.client.renderer.texture.DynamicTexture') || line.contains('DynamicTexture texture =')) return null
+            if (line.contains('ResourceLocation newSkin =')) return '                    ResourceLocation newSkin = new ResourceLocation(newImage);'
+            if (line.contains('IResource resource =')) return '            java.io.InputStream resource = EmoteController.class.getResourceAsStream("/mob/char.png");'
+            if (line.contains('return instance.canRenderName')) return '        return Minecraft.getMinecraft().thePlayer != livingBase && Minecraft.isGuiEnabled() && !livingBase.isSneaking();'.replace('Minecraft.', 'net.minecraft.client.Minecraft.')
+            line = line.replace('net.minecraft.util.ResourceLocation', 'mchorse.emoticons.client.ResourceLocation')
+                .replace('net.minecraft.client.entity.AbstractClientPlayer', 'net.minecraft.entity.player.EntityPlayer')
+                .replace('AbstractClientPlayer', 'EntityPlayer')
+                .replace('EntityLivingBase', 'EntityLiving')
+                .replace('RendererLivingEntity', 'RenderLiving')
+                .replace('resource.getInputStream()', 'resource')
+                .replace('player.getLocationSkin()', 'new ResourceLocation("mob/char.png")')
+                .replace('((EntityPlayer) mc.thePlayer).getLocationSkin()', 'new ResourceLocation("mob/char.png")')
+                .replace('textures/entity/steve.png', 'mob/char.png')
+                .replace('minecraft:textures/models/armor/%s_layer_%d', 'minecraft:armor/%s_%d')
+                .replace('"leather", "chainmail"', '"cloth", "chain"')
+                .replace('minecraft.getTextureManager().bindTexture(texture)', 'texture.bind()')
+                .replace('Minecraft.getMinecraft().getTextureManager().bindTexture(PARTICLES)', 'PARTICLES.bind()')
+                .replace('Minecraft.getMinecraft().getTextureManager().bindTexture(SaltParticle.PARTICLES)', 'SaltParticle.PARTICLES.bind()')
+                .replace('net.minecraft.client.resources.I18n.format', 'net.minecraft.util.StatCollector.translateToLocal')
+                .replace('entity.getUniqueID()', 'new UUID(0, entity.entityId)')
+                .replace('player.getUniqueID()', 'new UUID(0, player.entityId)')
+                .replace('@Mod.EventHandler', '@Mod.Init')
+        }
+        if (line.contains('common.gameevent.') || line.contains('bus().register(new EmoteKeyboardHandler')) return null
+        if (line.contains('bus().register(modelHandler)')) return '        cpw.mods.fml.common.registry.TickRegistry.registerTickHandler(new mchorse.emoticons.client.ClientTicks(modelHandler), cpw.mods.fml.relauncher.Side.CLIENT);'
+        if (line.contains('final float prevLightmap')) return null
+        if (line.contains('prevLightmapS, prevLightmapT') || line.contains('OpenGlHelper.lastBrightnessX')) return '        org.lwjgl.opengl.GL11.glPopAttrib();'
+        if (line.contains('OpenGlHelper.setLightmapTextureCoords') && !line.contains('lightU')) return '        org.lwjgl.opengl.GL11.glPushAttrib(org.lwjgl.opengl.GL11.GL_CURRENT_BIT); ' + line.trim()
+        if (line.contains('extends RendererLivingEntity')) return line + ' public void doRender(Entity e, double x, double y, double z, float yaw, float partial) { doRenderLiving((EntityLivingBase) e, x, y, z, yaw, partial); }'
+        line.replace('cpw.mods.fml.common.eventhandler.SubscribeEvent', 'net.minecraftforge.event.ForgeSubscribe')
+            .replace('@SubscribeEvent', '@ForgeSubscribe')
+            .replace('IResource', 'Resource')
+            .replace('net.minecraft.init.Blocks', 'net.minecraft.block.Block')
+            .replace('net.minecraft.init.Items', 'net.minecraft.item.Item')
+            .replace('Blocks.stone', 'Block.stone')
+            .replace('Items.', 'Item.')
+            .replace('getEquipmentInSlot', 'getCurrentItemOrArmor')
+            .replace('getCommandSenderName()', 'getEntityName()')
+            .replace('fontRendererObj', 'fontRenderer')
+            .replace('I18n.format(', 'I18n.getString(')
+            .replace('instance.canRenderName(', 'instance.func_110813_b(')
+            .replace('Minecraft.getMinecraft().isGamePaused()', 'mchorse.emoticons.client.ClientTicks.paused()')
+            .replace(').getString()', ').data')
+            .replaceAll(/(\w+)\.getStringTagAt\((\w+)\)/, '((net.minecraft.nbt.NBTTagString) $1.tagAt($2)).data')
+            .replaceAll(/\(Set<String>\) (\w+)\.getKeySet\(\)/, 'mchorse.emoticons.Emoticons.keys($1)')
+    }
+}
+
+sources.configure {
+    doLast {
+        if (!(project.name in ['1.6.4', '1.7.2'])) {
+            if (project.name == '1.3.2' || project.name.startsWith('1.2.')) {
+                destinationDir.eachFileRecurse { source ->
+                    if (source.name.endsWith('.java')) {
+                        if (project.name == '1.2.5') {
+                            source.text = source.text
+                                .replaceAll(/(?m)^ *(?:import (?:cpw|net\.minecraftforge)\..*|@SideOnly.*|cpw\.mods\.fml\.c.*register.*|EntityModelHandler modelHandler = .*|import java.util.EnumSet;).*$/, '')
+                                .replaceAll(/(?s)    public void tickStart.*/, '}')
+                                .replace(' implements ITickHandler', '')
+                                .replace('tickEnd(EnumSet<TickType> type, Object... data)', 'tickEnd()')
+                                .replaceAll(/return mc.isSingleplayer\(\).*;/, 'return mc.isGamePaused;')
+                                .replace('Entity player = mc.theWorld.getEntityByID(id);', 'Entity player = null; for (Object entity : mc.theWorld.playerEntities) if (((Entity) entity).entityId == id) player = (Entity) entity;')
+                                .replaceAll(/cpw.mods.fml.common.network.PacketDispatcher.sendPacketToServer.*;/, 'mchorse.emoticons.Emoticons.send(emote.getKey());')
+                                .replace('public class ClientProxy {', 'public class ClientProxy { public static Minecraft minecraft;')
+                                .replace('net.minecraft.client.Minecraft.getMinecraft()', 'mchorse.emoticons.ClientProxy.minecraft')
+                                .replace('Minecraft.getMinecraft()', 'mchorse.emoticons.ClientProxy.minecraft')
+                                .replace('livingBase.getEntityName()', '((net.minecraft.src.EntityPlayer) livingBase).username')
+                                .replace('minecraft.isSingleplayer()', '!minecraft.isMultiplayerWorld()')
+                                .replace('mchorse.emoticons.ClientProxy.minecraft.sndManager.sndSystem', 'net.minecraft.src.SoundManager.getSoundSystem()')
+                                .replace('renderManager.viewerPos', 'renderManager.renderPos')
+                                .replaceAll(/(?:net\.minecraft\.util\.)?MathHelper.wrapAngleTo180_(?:float|double)/, 'mchorse.emoticons.Emoticons.wrap')
+                        }
+                        source.text = source.text.replaceAll(/net\.minecraft\.(?:[a-z]+\.)+([A-Z]\w*)/, 'net.minecraft.src.$1')
+                            .replace('net.minecraft.src.Minecraft', 'net.minecraft.client.Minecraft')
+                            .replace('cpw.mods.fml.relauncher.SideOnly', 'cpw.mods.fml.common.asm.SideOnly')
+                            .replace('cpw.mods.fml.relauncher.Side', 'cpw.mods.fml.common.Side')
+                            .replace('INetworkManager', 'NetworkManager')
+                            .replace('entity.getCurrentItemOrArmor(4)', '((net.minecraft.src.EntityPlayer) entity).inventory.armorInventory[3]')
+                            .replace('livingBase.getCurrentItemOrArmor(slot)', '((net.minecraft.src.EntityPlayer) livingBase).inventory.armorInventory[slot - 1]')
+                            .replaceAll(/(?s)\s*if \(armor.hasColor\(stack\)\) \{.*?\}/, '')
+                            .replace('hasNoTags()', 'getTags().isEmpty()')
+                            .replace('super(world, x, y, z);', 'super(world, x, y, z, 0, 0, 0);')
+                            .replace('livingBase.isSwingInProgress', '((net.minecraft.src.EntityPlayer) livingBase).isSwinging')
+                    }
+                }
+            }
+            def file = new File(destinationDir, 'mchorse/mclib/utils/resources/RLUtils.java')
+            def renderer = new File(destinationDir, 'mchorse/emoticons/client/EntityModelHandler.java')
+            renderer.text = renderer.text.replaceFirst(/(?s)    }\s*void updateCamera/, '        super.renderPlayer(player, x, y, z, yaw, partial);\n    }\n\n    void updateCamera')
+            file.text = file.text.replaceFirst(/(?s)    public static Resource getStreamForMultiskin.*?(?=    public static ResourceLocation create)/, '')
+        }
+    }
+}
+sourceSets.main.java.srcDir sources
+processResources {
+    from('../1.7.10/src/main/resources')
+    filesMatching('mcmod.info') {
+        expand version: project.version, mcversion: project.name
+    }
+}
