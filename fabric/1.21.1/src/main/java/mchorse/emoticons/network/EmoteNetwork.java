@@ -14,7 +14,6 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.packet.CustomPayload;
 
-/** Version 1 protocol: C2S key; S2C UUID, key and elapsed ticks. */
 public final class EmoteNetwork {
 	public static final Identifier CHANNEL = Identifier.of("emoticons", "emote");
 	private static final Map<UUID, State> ACTIVE = new HashMap<>();

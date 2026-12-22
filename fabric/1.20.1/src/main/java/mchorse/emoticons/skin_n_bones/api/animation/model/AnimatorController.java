@@ -194,9 +194,6 @@ public class AnimatorController {
 			animationMesh.updateMesh();
 		}
 
-		/*
-		 * Now rendering using modern VertexConsumer
-		 */
 		this.animation.render(this.userConfig.meshes, matrices, vertexConsumers, light);
 
 		/* Items go through the new pipeline, so they use the MatrixStack directly. */
@@ -248,12 +245,6 @@ public class AnimatorController {
 				matrices.translate(0.0f, 0.25f, 0.0f);
 				matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0f));
 				matrices.scale(0.625f, 0.625f, 0.625f);
-				/*
-				 * 1.15: ItemRenderer#renderHeldItem(ItemStack, LivingEntity, Type, boolean) is
-				 * now renderItem(LivingEntity, ItemStack, Mode, boolean, MatrixStack,
-				 * VertexConsumerProvider, World, light, overlay), and
-				 * ModelTransformation.Type was renamed to ModelTransformationMode.
-				 */
 				this.mc.getItemRenderer().renderItem(entity, stack, ModelTransformationMode.HEAD, false, matrices, vertexConsumers, entity.getWorld(), light, OverlayTexture.DEFAULT_UV, entity.getId());
 				matrices.pop();
 			}

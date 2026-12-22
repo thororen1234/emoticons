@@ -48,7 +48,7 @@ public final class ClientEmoteNetwork {
 			Emote emote = Emotes.get(pending.key);
 			if (emote == null || (!emote.looping && pending.age >= emote.duration)) continue;
 			EmoteController state = (EmoteController) EmoteController.get(player);
-			// The local action already began before the server echo arrived.
+
 			if (player != client.player || state.getEmote() == null || !state.getEmote().getKey().equals(pending.key)) {
 				state.setEmote(emote, player);
 				state.seek(pending.age);

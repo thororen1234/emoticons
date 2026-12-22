@@ -194,9 +194,6 @@ public class AnimatorController {
 			animationMesh.updateMesh();
 		}
 
-		/*
-		 * Now rendering using modern VertexConsumer
-		 */
 		this.animation.render(this.userConfig.meshes, matrices, vertexConsumers, light);
 
 		/* Items go through the new pipeline, so they use the MatrixStack directly. */
