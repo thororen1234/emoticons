@@ -20,7 +20,9 @@ public class Dispatcher
 
     public static void register()
     {
-        DISPATCHER.registerMessage(ServerHandlerEmote.class, PacketEmote.class, 0, Side.SERVER);
+        ServerHandlerEmote handler = new ServerHandlerEmote();
+        cpw.mods.fml.common.FMLCommonHandler.instance().bus().register(handler);
+        DISPATCHER.registerMessage(handler, PacketEmote.class, 0, Side.SERVER);
         DISPATCHER.registerMessage(ClientHandlerEmote.class, PacketEmote.class, 1, Side.CLIENT);
     }
 

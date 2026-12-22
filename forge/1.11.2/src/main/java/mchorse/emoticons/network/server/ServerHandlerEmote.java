@@ -1,6 +1,5 @@
 package mchorse.emoticons.network.server;
 
-import mchorse.emoticons.capabilities.cosmetic.EmoteController;
 import mchorse.emoticons.network.Dispatcher;
 import mchorse.emoticons.network.common.PacketEmote;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -13,20 +12,13 @@ public class ServerHandlerEmote implements IMessageHandler<PacketEmote, IMessage
     @Override
     public IMessage onMessage(final PacketEmote message, MessageContext ctx)
     {
+        if (message.key.length() > 128 || !message.key.matches("(?:[a-zA-Z0-9_.-]+(?::[a-zA-Z0-9_.-]+)?)?")) return null;
         final EntityPlayerMP player = ctx.getServerHandler().player;
-        
-        ((net.minecraft.world.WorldServer) player.world).addScheduledTask(new Runnable() {
-            @Override
-            public void run() {
-                if (message.emote != null)
-                {
-                    message.id = player.getEntityId();
-                    Dispatcher.sendToTracked(player, message);
-                    EmoteController.get(player).setEmote(message.emote, player);
-                }
-            }
+        ((net.minecraft.world.WorldServer) player.world).addScheduledTask(() -> {
+            if (!player.isEntityAlive()) return;
+            message.id = player.getEntityId();
+            Dispatcher.sendToTracked(player, message);
         });
-
         return null;
     }
 }

@@ -53,6 +53,7 @@ public class EmoteAPI
         if (mode == CosmeticMode.CLIENT)
         {
             cap.setEmote(memote, player);
+            Dispatcher.sendToServer(new PacketEmote(0, memote));
         }
         else if (mode == CosmeticMode.SERVER)
         {
