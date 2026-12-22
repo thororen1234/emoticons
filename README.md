@@ -10,7 +10,7 @@ The Gradle projects use [Unimined](https://github.com/unimined/unimined) for Min
 
 ✅ Tested in game | 🟡 In progress | ❌ No Emoticons port | ⚫ Loader unavailable
 
-Forge and NeoForge tests cover Popcorn, Pure Salt and all three ragdolls. Forge through 1.14.4 has local playback checks. Forge 1.15.2 and later and all listed NeoForge versions passed two-client tests.
+Forge and NeoForge tests cover Popcorn, Pure Salt and all three ragdolls. We checked local playback on Forge 1.7.10 through 1.12.2. Two clients verified multiplayer playback on Forge 1.13.2 and later and all listed NeoForge versions.
 
 ### 26
 
