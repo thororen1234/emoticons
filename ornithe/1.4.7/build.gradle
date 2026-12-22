@@ -1,0 +1,6 @@
+plugins {
+    id 'java'
+    id 'xyz.wagyourtail.unimined' version '1.4.1'
+}
+
+apply from: rootProject.file('ornithe/retro.gradle')
