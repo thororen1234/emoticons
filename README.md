@@ -10,8 +10,6 @@ The Gradle projects use [Unimined](https://github.com/unimined/unimined) for Min
 
 ✅ Tested in game | 🟡 In progress | ❌ No Emoticons port | ⚫ Loader unavailable
 
-Forge and NeoForge tests cover Popcorn, Pure Salt and all three ragdolls. We checked local playback on Forge 1.7.10 through 1.12.2. Two clients verified multiplayer playback on Forge 1.13.2 and later and all listed NeoForge versions.
-
 ### 26
 
 Use Java 25. Fabric and Quilt require Fabric API. Quilt Loader 0.30.2 uses the Fabric jar.
@@ -25,7 +23,7 @@ Use Java 25. Fabric and Quilt require Fabric API. Quilt Loader 0.30.2 uses the F
 
 ### 1.13 - 1.21
 
-Forge 1.16.4 passed on Java 8u312. The loader failed to start on 8u492.
+Use Java 8 through 1.16.5, Java 16 for 1.17.1, Java 17 for 1.18.1 through 1.20.4 and Java 21 for 1.20.6 and later. Fabric and Quilt require Fabric API. Ornithe requires Ornithe Standard Libraries (OSL). [Forge 1.16.4 on newer Java 8](forge/1.16.4/README.md)
 
 Quilt 1.17.1 through 1.19.4 passed with Loader 0.24.0. With 0.30.1, clients failed to join on 1.17.1 and 1.18.1.
 
@@ -49,6 +47,8 @@ Quilt 1.17.1 through 1.19.4 passed with Loader 0.24.0. With 0.30.1, clients fail
 | 1.13.2 | ✅ | ✅ | ⚫ | ⚫ | ⚫ |
 
 ### 1.7 - 1.12
+
+Use Java 8. Ornithe requires Ornithe Standard Libraries (OSL).
 
 | Version | Forge | Ornithe | Fabric | Quilt | NeoForge |
 | - | :-: | :-: | :-: | :-: | :-: |
