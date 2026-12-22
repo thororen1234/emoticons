@@ -210,6 +210,8 @@ public class AnimatorController {
 		 */
 		RenderSystem.pushMatrix();
 		RenderSystem.multMatrix(matrices.peek().getModel());
+		GlStateManager.enableDepthTest();
+		GlStateManager.depthMask(true);
 		GlStateManager.enableRescaleNormal();
 		DiffuseLighting.enable();
 		boolean lit = RenderLightmap.set(livingBase, partialTicks);
